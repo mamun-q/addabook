@@ -30,6 +30,44 @@ async function loadSettings(){
   } catch (e) {}
 }
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+/* Cloudflare Turnstile (explicit render) for auth forms — frontend FIRST:
+   widget + captchaToken wired into signup/login/reset/resend while Supabase
+   captcha is still OFF. Sitekey is public. Google OAuth untouched. */
+const TURNSTILE_SITEKEY = '0x4AAAAAAG0TUURkAhaoZ8HA';
+const TURNSTILE_MISSING_MSG = 'আগে যাচাই বক্সটা সম্পূর্ণ করো, তারপর আবার চেষ্টা করো।';
+let turnstileScriptPromise = null, turnstileToken = '', turnstileWidgetId = null;
+function loadTurnstileScript(){
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  if (!turnstileScriptPromise) turnstileScriptPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.async = true; s.defer = true;
+    s.onload = () => resolve(window.turnstile);
+    s.onerror = () => { turnstileScriptPromise = null; reject(new Error('turnstile load failed')); };
+    document.head.appendChild(s);
+  });
+  return turnstileScriptPromise;
+}
+function mountTurnstile(){
+  const boxes = document.querySelectorAll('[data-turnstile]:not([data-turnstile-ready])');
+  if (!boxes.length) return;
+  loadTurnstileScript().then(ts => boxes.forEach(box => {
+    if (!box.isConnected || box.dataset.turnstileReady) return;
+    box.dataset.turnstileReady = '1';
+    try {
+      turnstileWidgetId = ts.render(box, { sitekey: TURNSTILE_SITEKEY, theme: 'auto', size: 'flexible', language: 'bn',
+        callback: tok => { turnstileToken = tok || ''; },
+        'expired-callback': () => { turnstileToken = ''; },
+        'error-callback': () => { turnstileToken = ''; } });
+    } catch (e) {}
+  })).catch(() => {});
+}
+function resetTurnstile(){
+  turnstileToken = '';
+  try { if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId); } catch (e) {}
+}
+const TURNSTILE_BOX = '<div class="turnstile-box" data-turnstile style="margin:4px 0 12px"></div>';
+
 /* Explicit profiles column list (security stage 2, 2026-12-17): after the
    column-level grant lockdown, profiles select=* and RETURNING * fail with
    42501. Sensitive columns (birthday, emergency, last_login_date,
@@ -822,6 +860,7 @@ function renderAuth(mode = 'login'){
       <select class="field" id="authGender"><option value="">লিঙ্গ (ঐচ্ছিক)</option><option>পুরুষ</option><option>মহিলা</option><option>অন্যান্য</option></select>
       <input class="field" id="authCity" placeholder="শহর / জেলা (ঐচ্ছিক) — যেমন: ঢাকা">
       <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--mut);margin:4px 0 12px"><input type="checkbox" id="authTerms" style="margin-top:2px;width:16px;height:16px"><span>আমি আড্ডাBook-এর <a href="#" onclick="renderTerms();return false">শর্তাবলী ও নীতিমালা</a> পড়েছি এবং মেনে চলতে রাজি</span></label>` : ''}
+      ${TURNSTILE_BOX}
       <div id="authErr" style="color:var(--danger);font-size:13px;margin-bottom:10px"></div>
       ${mode === 'login'
         ? `<button class="btn block" onclick="doLogin()">লগ ইন</button>
@@ -831,6 +870,7 @@ function renderAuth(mode = 'login'){
            <p style="text-align:center;margin-top:15px;font-size:13.5px;color:var(--mut)">আগে থেকেই অ্যাকাউন্ট আছে? <a href="#" onclick="renderAuth('login');return false"><b>লগ ইন করো</b></a></p>`}
     </div>
     <p style="text-align:center;color:var(--faint);font-size:11.5px;padding:18px 0 6px">© 2026 আড্ডাBook · তৈরি: Md Mamun Hossen Limon</p></div>`;
+  mountTurnstile();
 }
 let userCheckTimer = null;
 async function checkUsername(){
@@ -866,7 +906,10 @@ async function doSignup(){
   const dob = $('#authDob').value; if (dob) meta.birthday = dob;
   const gender = $('#authGender').value; if (gender) meta.gender = gender;
   const city = $('#authCity').value.trim(); if (city) meta.city = city;
-  const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: meta } });
+  if (!turnstileToken) { err.textContent = TURNSTILE_MISSING_MSG; return; }
+  let data, error;
+  try { ({ data, error } = await sb.auth.signUp({ email, password: pass, options: { data: meta, captchaToken: turnstileToken } })); }
+  finally { resetTurnstile(); }
   if (error) { err.textContent = 'হয়নি: ' + error.message; return; }
   if (!data.session) { renderOtp(email); return; }
   await boot();
@@ -890,7 +933,10 @@ function renderTerms(){
 async function doLogin(){
   const email = $('#authEmail').value.trim(), pass = $('#authPass').value;
   const err = $('#authErr');
-  const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+  if (!turnstileToken) { err.textContent = TURNSTILE_MISSING_MSG; return; }
+  let error;
+  try { ({ error } = await sb.auth.signInWithPassword({ email, password: pass, options: { captchaToken: turnstileToken } })); }
+  finally { resetTurnstile(); }
   if (error) { if (/not confirmed/i.test(error.message || '')) { renderOtp(email); return; } err.textContent = 'লগ ইন হয়নি — ইমেইল/পাসওয়ার্ড মিলিয়ে আবার চেষ্টা করো'; return; }
   await boot();
 }
@@ -917,12 +963,14 @@ function renderOtp(email){
       <p style="font-size:14px;margin-bottom:6px">তোমার ইমেইলে যাচাই কোড পাঠানো হয়েছে। কোডটি বসালেই অ্যাকাউন্ট চালু হবে। মেইলে থাকা লিংকে ক্লিক করেও যাচাই করা যাবে।</p>
       <p style="font-size:13px;color:var(--mut);margin-bottom:12px">${esc(email)}</p>
       <input class="field" id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="যাচাই কোড" style="text-align:center;font-size:22px;letter-spacing:6px">
+      ${TURNSTILE_BOX}
       <div id="otpErr" style="color:var(--danger);font-size:13px;margin-bottom:10px"></div>
       <button class="btn block" onclick="doVerifyOtp()">যাচাই করো</button>
       <p style="text-align:center;margin-top:15px;font-size:13.5px;color:var(--mut)">কোড পাওনি? <a href="#" onclick="doResendOtp();return false"><b>আবার কোড পাঠাও</b></a></p>
       <p style="text-align:center;margin-top:8px;font-size:13.5px;color:var(--mut)"><a href="#" onclick="renderAuth('login');return false">লগ ইন পর্দায় ফিরে যাও</a></p>
     </div>
     <p style="text-align:center;color:var(--faint);font-size:11.5px;padding:18px 0 6px">© 2026 আড্ডাBook · তৈরি: Md Mamun Hossen Limon</p></div>`;
+  mountTurnstile();
 }
 async function doVerifyOtp(){
   const code = $('#otpCode').value.trim();
@@ -934,7 +982,10 @@ async function doVerifyOtp(){
 }
 async function doResendOtp(){
   const err = $('#otpErr');
-  const { error } = await sb.auth.resend({ type: 'signup', email: pendingOtpEmail });
+  if (!turnstileToken) { err.style.color = 'var(--danger)'; err.textContent = TURNSTILE_MISSING_MSG; return; }
+  let error;
+  try { ({ error } = await sb.auth.resend({ type: 'signup', email: pendingOtpEmail, options: { captchaToken: turnstileToken } })); }
+  finally { resetTurnstile(); }
   if (error) { err.style.color = 'var(--danger)'; err.textContent = 'আবার পাঠানো যায়নি — একটু পরে চেষ্টা করো'; return; }
   err.style.color = 'var(--ok)'; err.textContent = 'নতুন কোড পাঠানো হয়েছে — ইমেইল দেখো';
 }
@@ -949,11 +1000,13 @@ function authShell(sub, inner){
       <p style="font-size:13.5px;opacity:.88;margin-top:5px;position:relative;z-index:1">${sub}</p></div>
     <div class="loginbox">${inner}</div>
     <p style="text-align:center;color:var(--faint);font-size:11.5px;padding:18px 0 6px">© 2026 আড্ডাBook · তৈরি: Md Mamun Hossen Limon</p></div>`;
+  mountTurnstile();
 }
 function renderForgot(){
   authShell('পাসওয়ার্ড রিসেট', `
       <p style="font-size:14px;margin-bottom:12px">তোমার অ্যাকাউন্টের ইমেইলটা দাও — ওতে একটা যাচাই কোড পাঠাব।</p>
       <input class="field" id="fgEmail" type="email" placeholder="ইমেইল">
+      ${TURNSTILE_BOX}
       <div id="fgErr" style="color:var(--danger);font-size:13px;margin-bottom:10px"></div>
       <button class="btn block" onclick="doForgot()">কোড পাঠাও</button>
       <p style="text-align:center;margin-top:13px;font-size:13.5px;color:var(--mut)"><a href="#" onclick="renderAuth('login');return false">লগ ইন পর্দায় ফিরে যাও</a></p>`);
@@ -962,8 +1015,10 @@ async function doForgot(){
   const email = $('#fgEmail').value.trim();
   const err = $('#fgErr');
   if (!email) { err.textContent = 'ইমেইলটা দাও'; return; }
+  if (!turnstileToken) { err.textContent = TURNSTILE_MISSING_MSG; return; }
   pendingResetEmail = email;
-  await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  try { await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname, captchaToken: turnstileToken }); }
+  finally { resetTurnstile(); }
   renderRecovery();
 }
 function renderRecovery(){
@@ -972,14 +1027,18 @@ function renderRecovery(){
       <p style="font-size:13px;color:var(--mut);margin-bottom:12px">${esc(pendingResetEmail)}</p>
       <input class="field" id="rcCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="যাচাই কোড" style="text-align:center;font-size:22px;letter-spacing:6px">
       <input class="field" id="rcPass" type="password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+      ${TURNSTILE_BOX}
       <div id="rcErr" style="color:var(--danger);font-size:13px;margin-bottom:10px"></div>
       <button class="btn block" onclick="doRecovery()">পাসওয়ার্ড বদলাও</button>
       <p style="text-align:center;margin-top:15px;font-size:13.5px;color:var(--mut)">কোড পাওনি? <a href="#" onclick="doForgotResend();return false"><b>আবার কোড পাঠাও</b></a></p>
       <p style="text-align:center;margin-top:8px;font-size:13.5px;color:var(--mut)"><a href="#" onclick="renderAuth('login');return false">লগ ইন পর্দায় ফিরে যাও</a></p>`);
 }
 async function doForgotResend(){
-  await sb.auth.resetPasswordForEmail(pendingResetEmail, { redirectTo: location.origin + location.pathname });
-  const err = $('#rcErr'); if (err) { err.style.color = 'var(--ok)'; err.textContent = 'নতুন কোড পাঠানো হয়েছে — ইমেইল দেখো'; }
+  const err = $('#rcErr');
+  if (!turnstileToken) { if (err) { err.style.color = 'var(--danger)'; err.textContent = TURNSTILE_MISSING_MSG; } return; }
+  try { await sb.auth.resetPasswordForEmail(pendingResetEmail, { redirectTo: location.origin + location.pathname, captchaToken: turnstileToken }); }
+  finally { resetTurnstile(); }
+  if (err) { err.style.color = 'var(--ok)'; err.textContent = 'নতুন কোড পাঠানো হয়েছে — ইমেইল দেখো'; }
 }
 async function doRecovery(){
   const code = $('#rcCode').value.trim(), pass = $('#rcPass').value;
