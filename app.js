@@ -30,6 +30,12 @@ async function loadSettings(){
   } catch (e) {}
 }
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+/* Explicit profiles column list (security stage 2, 2026-12-17): after the
+   column-level grant lockdown, profiles select=* and RETURNING * fail with
+   42501. Sensitive columns (birthday, emergency, last_login_date,
+   login_streak) are NOT in this list; the owner reads them via
+   rpc_my_private() (loadMyPrivate below, with a pre-stage-2 fallback). */
+const PROFILE_COLS = 'id,name,username,avatar_url,cover_url,bio,city,verified,badge,is_admin,tokens,created_at,theme,hide_reads,msg_privacy,note,note_at,featured,category,pronouns,field_privacy,hide_online,msg_notifs,gender,work,education,hometown,relationship,languages,hobbies,nickname,quote,website,suspended,notif_prefs';
 if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 let a2hsPrompt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); a2hsPrompt = e; });
@@ -167,10 +173,25 @@ async function notify(userId, type, postId = null, convId = null){
 async function cacheProfiles(ids){
   const missing = [...new Set(ids)].filter(id => id && !profilesCache[id]);
   if (!missing.length) return;
-  const { data } = await sb.from('profiles').select('*').in('id', missing);
+  const { data } = await sb.from('profiles').select(PROFILE_COLS).in('id', missing);
   (data || []).forEach(p => profilesCache[p.id] = p);
 }
 function prof(id){ return profilesCache[id] || { id, name: 'ব্যবহারকারী', avatar_url: '' }; }
+/* Own sensitive profile fields (birthday/emergency/last_login_date/
+   login_streak). Post-stage-2 they come from rpc_my_private(); before that
+   the RPC does not exist, so fall back to a direct select (which stage 2
+   then blocks — by then the RPC path works). Safe in every deploy order. */
+async function loadMyPrivate(){
+  if (!me) return;
+  try {
+    const { data, error } = await sb.rpc('rpc_my_private');
+    if (!error && data) { Object.assign(me, data); profilesCache[me.id] = me; return; }
+  } catch (e) {}
+  try {
+    const { data } = await sb.from('profiles').select('birthday,emergency,last_login_date,login_streak').eq('id', me.id).single();
+    if (data) { Object.assign(me, data); profilesCache[me.id] = me; }
+  } catch (e) {}
+}
 
 /* ================= I18N: English UI layer (active only when LANG === 'en') =================
    How it works: the app always renders Bangla strings. In English mode a DOM pass
@@ -1001,7 +1022,7 @@ function startBreakReminder(){
 async function downloadMyData(){
   toast('তোমার ডেটা তৈরি হচ্ছে...');
   const [profile, posts, comments, likes, txns] = await Promise.all([
-    sb.from('profiles').select('*').eq('id', me.id).single(),
+    sb.from('profiles').select(PROFILE_COLS).eq('id', me.id).single(),
     sb.from('posts').select('*').eq('user_id', me.id),
     sb.from('comments').select('*').eq('user_id', me.id),
     sb.from('likes').select('*').eq('user_id', me.id),
@@ -1075,7 +1096,7 @@ async function renderLeaderboard(){
   toast('এই অংশটা আপাতত বন্ধ আছে'); go('feed'); return;
   curView = 'leaderboard'; renderShell();
   view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('trophy', 19)} লিডারবোর্ড (টোকেন)</div><div class="card" id="lbList" style="padding:6px 15px"><div class="empty">লোড হচ্ছে...</div></div></div>`;
-  const { data } = await sb.from('profiles').select('*').order('tokens', { ascending: false }).limit(20);
+  const { data } = await sb.from('profiles').select(PROFILE_COLS).order('tokens', { ascending: false }).limit(20);
   (data || []).forEach(p => profilesCache[p.id] = p);
   const el = document.getElementById('lbList');
   if (el) el.innerHTML = (data || []).map((p, i) => `<div class="row">${'<b style="width:26px;text-align:center">' + (i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : bn(i + 1)) + '</b>'}${avatar(p, 38, 14)}<div style="flex:1"><b>${esc(p.name)}</b>${badges(p)}</div><b style="color:var(--acc)">${bn(p.tokens)}</b></div>`).join('');
@@ -1506,7 +1527,7 @@ async function boot(){
   await loadSettings();
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { if (SYSTEM.maintenance) { renderMaintenance(false); return; } renderAuth(); return; }
-  let { data: profile } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
+  let { data: profile } = await sb.from('profiles').select(PROFILE_COLS).eq('id', session.user.id).single();
   if (!profile) {
     const md = session.user.user_metadata || {};
     const name = md.name || md.full_name || (session.user.email || 'ব্যবহারকারী').split('@')[0];
@@ -1517,8 +1538,8 @@ async function boot(){
     if (md.birthday) row.birthday = md.birthday;
     if (md.gender) row.gender = md.gender;
     if (md.city) row.city = md.city;
-    let ins = await sb.from('profiles').insert(row).select().single();
-    if (ins.error && row.username) { delete row.username; ins = await sb.from('profiles').insert(row).select().single(); if (!ins.error) setTimeout(() => toast('ইউজারনেমটা অন্য কেউ নিয়ে নিয়েছে — প্রোফাইল এডিটে বদলে নিও'), 1200); }
+    let ins = await sb.from('profiles').insert(row).select(PROFILE_COLS).single();
+    if (ins.error && row.username) { delete row.username; ins = await sb.from('profiles').insert(row).select(PROFILE_COLS).single(); if (!ins.error) setTimeout(() => toast('ইউজারনেমটা অন্য কেউ নিয়ে নিয়েছে — প্রোফাইল এডিটে বদলে নিও'), 1200); }
     profile = ins.data;
     if (profile) justJoined = true;
   }
@@ -1527,6 +1548,7 @@ async function boot(){
     if (gav) { try { await sb.from('profiles').update({ avatar_url: gav }).eq('id', profile.id); profile.avatar_url = gav; } catch (e) {} }
   }
   me = profile; profilesCache[me.id] = me;
+  await loadMyPrivate();
   if (!justJoined) {
     const md2 = session.user.user_metadata || {};
     const patch = {};
@@ -1535,13 +1557,14 @@ async function boot(){
     if (!me.gender && md2.gender) patch.gender = md2.gender;
     if (!me.city && md2.city) patch.city = md2.city;
     if (Object.keys(patch).length) {
-      const r1 = await sb.from('profiles').update(patch).eq('id', me.id).select().single();
+      const r1 = await sb.from('profiles').update(patch).eq('id', me.id).select(PROFILE_COLS).single();
       if (!r1.error && r1.data) { me = r1.data; profilesCache[me.id] = me; }
-      else if (patch.username) { delete patch.username; const r2 = await sb.from('profiles').update(patch).eq('id', me.id).select().single(); if (!r2.error && r2.data) { me = r2.data; profilesCache[me.id] = me; } }
+      else if (patch.username) { delete patch.username; const r2 = await sb.from('profiles').update(patch).eq('id', me.id).select(PROFILE_COLS).single(); if (!r2.error && r2.data) { me = r2.data; profilesCache[me.id] = me; } }
     }
     const ageMs = Date.now() - new Date(me.created_at).getTime();
     if (ageMs >= 0 && ageMs < 24 * 3600 * 1000 && localStorage.getItem('adda-welcomed-' + me.id) !== '1') justJoined = true;
   }
+  await loadMyPrivate();
   if (SYSTEM.maintenance && !(me && me.is_admin)) { renderMaintenance(true); return; }
   myEmail = session.user.email || '';
   if (confirmedLanding) setTimeout(() => toast('ইমেইল যাচাই হয়েছে ✓ স্বাগতম!'), 600);
@@ -1998,10 +2021,13 @@ async function specialBanners(){
   const today = new Date(); const md = String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
   const ids = [...friendIds];
   await cacheProfiles(ids);
+  let bdayMd = {};
+  try { const { data, error } = await sb.rpc('rpc_friend_birthday_mds'); if (!error && data) data.forEach(r => bdayMd[r.id] = r.md); } catch (e) {}
   let out = '';
   ids.forEach(id => {
     const p = profilesCache[id];
-    if (p && p.birthday && p.birthday.slice(5) === md)
+    const pmd = bdayMd[id] || (p && p.birthday ? p.birthday.slice(5) : null);
+    if (p && pmd === md)
       out += `<div class="card" style="background:linear-gradient(120deg,#fdf2f8,#ede9fe)"><b>🎂 আজ ${esc(p.name)}-এর জন্মদিন!</b><br><small style="color:var(--mut)">শুভেচ্ছা জানিয়ে একটা পোস্ট করো</small><br><button class="btn sm" style="margin-top:8px" onclick="birthdayWish('${p.id}')">শুভেচ্ছা পাঠাও</button></div>`;
   });
   (window._friendRows || []).forEach(r => {
@@ -2128,7 +2154,7 @@ async function renderFriends(tab = 'suggest'){
     <div id="friendsBody"><div class="empty">লোড হচ্ছে...</div></div></div>`;
   const body = $('#friendsBody');
   if (tab === 'suggest') {
-    const { data: all } = await sb.from('profiles').select('*').neq('id', me.id).limit(60);
+    const { data: all } = await sb.from('profiles').select(PROFILE_COLS).neq('id', me.id).limit(60);
     const { data: rels } = await sb.from('friendships').select('*').or(`requester.eq.${me.id},addressee.eq.${me.id}`);
     const related = new Set(); (rels || []).forEach(r => { related.add(r.requester); related.add(r.addressee); });
     const list = (all || []).filter(p => !related.has(p.id) && !blockedIds.has(p.id));
@@ -2203,7 +2229,7 @@ function doSearch(q){
     q = q.trim(); const box = $('#searchRes'); if (!box) return;
     if (q.length < 2) { box.innerHTML = '<div class="empty">কমপক্ষে ২ অক্ষর লেখো</div>'; return; }
     const [people, posts, groups] = await Promise.all([
-      sb.from('profiles').select('*').or(`name.ilike.%${q}%,city.ilike.%${q}%`).limit(10),
+      sb.from('profiles').select(PROFILE_COLS).or(`name.ilike.%${q}%,city.ilike.%${q}%`).limit(10),
       sb.from('posts').select('*').ilike('body', `%${q}%`).is('group_id', null).order('created_at', { ascending: false }).limit(10),
       sb.from('groups').select('*').ilike('name', `%${q}%`).limit(10)
     ]);
@@ -2240,9 +2266,16 @@ function fieldVisible(p, key, viewerIsFriend){
 }
 async function renderProfile(uid){
   curView = 'profile'; renderShell();
-  const { data: p } = await sb.from('profiles').select('*').eq('id', uid).single();
+  const { data: p } = await sb.from('profiles').select(PROFILE_COLS).eq('id', uid).single();
   if (!p) { view().innerHTML = '<div class="empty">প্রোফাইল পাওয়া যায়নি</div>'; return; }
   profilesCache[uid] = p; const mine = uid === me.id;
+  if (!p.birthday) {
+    try {
+      const { data: bd, error: bdErr } = await sb.rpc('rpc_profile_birthday', { p_uid: uid });
+      if (!bdErr && bd) p.birthday = bd;
+      else if (bdErr) { const { data: bp } = await sb.from('profiles').select('birthday').eq('id', uid).single(); if (bp) p.birthday = bp.birthday; }
+    } catch (e) {}
+  }
   if (!mine) sb.from('profile_views').upsert({ viewer: me.id, profile: uid, created_at: new Date().toISOString() }, { onConflict: 'viewer,profile' }).then(() => {});
   const [friendsRes, postsRes, followersRes] = await Promise.all([
     sb.from('friendships').select('requester,addressee').eq('status', 'accepted').or(`requester.eq.${uid},addressee.eq.${uid}`),
@@ -2430,17 +2463,22 @@ async function epSave(key){
   const upd = c.set(v);
   if (c.pronouns) upd.pronouns = $('#epfPron').value.trim();
   if (c.aud) upd.field_privacy = { ...(me.field_privacy || {}), [c.aud]: $('#epAud').value };
-  const { data, error } = await sb.from('profiles').update(upd).eq('id', me.id).select().single();
+  const { data, error } = await sb.from('profiles').update(upd).eq('id', me.id).select(PROFILE_COLS).single();
   if (error) { toast(error.message && error.message.includes('username') ? 'এই ইউজারনেম অন্য কেউ নিয়েছে' : 'সংরক্ষণ হয়নি'); return; }
-  me = data; profilesCache[me.id] = me; closeSheet(); toast('সংরক্ষণ হয়েছে ✓'); editProfile();
+  const keepPriv = { birthday: me.birthday, emergency: me.emergency, last_login_date: me.last_login_date, login_streak: me.login_streak };
+  me = { ...data, ...keepPriv };
+  if (upd.birthday !== undefined) me.birthday = upd.birthday;
+  if (upd.emergency !== undefined) me.emergency = upd.emergency;
+  profilesCache[me.id] = me; closeSheet(); toast('সংরক্ষণ হয়েছে ✓'); editProfile();
 }
 async function epUpload(kind, input){
   const f = input.files && input.files[0]; if (!f) return;
   const url = await uploadImage(f); if (!url) { toast('ছবি ওঠেনি'); return; }
   const upd = kind === 'avatar' ? { avatar_url: url } : { cover_url: url };
-  const { data, error } = await sb.from('profiles').update(upd).eq('id', me.id).select().single();
+  const { data, error } = await sb.from('profiles').update(upd).eq('id', me.id).select(PROFILE_COLS).single();
   if (error) { toast('সংরক্ষণ হয়নি'); return; }
-  me = data; profilesCache[me.id] = me; toast('ছবি বদলানো হয়েছে ✓'); editProfile();
+  me = { ...data, birthday: me.birthday, emergency: me.emergency, last_login_date: me.last_login_date, login_streak: me.login_streak };
+  profilesCache[me.id] = me; toast('ছবি বদলানো হয়েছে ✓'); editProfile();
 }
 function familySheet(){
   sheet(`<h3>${ic('users', 18)} পরিবার</h3><div id="epFamily"><p style="font-size:13px;color:var(--mut)">লোড হচ্ছে...</p></div><button class="btn ghost block" style="margin-top:6px" onclick="famAddSheet()">+ পরিবারের সদস্য যোগ করো</button>`);
@@ -2801,6 +2839,11 @@ async function findExistingDM(uid){
   return null;
 }
 async function findOrCreateDM(uid, asRequest){
+  try {
+    const { data, error } = await sb.rpc('rpc_start_dm', { p_other: uid, p_requested: !!asRequest });
+    if (!error && data) return data;
+    if (error && !/PGRST202|42883|does not exist|Could not find/.test((error.code || '') + ' ' + (error.message || ''))) return null;
+  } catch (e) {}
   const existing = await findExistingDM(uid);
   if (existing) return existing;
   const newId = crypto.randomUUID();
@@ -2814,7 +2857,7 @@ async function startChat(uid){
   const existing = await findExistingDM(uid);
   if (existing) { openChat(existing); return; }
   /* message-privacy (client-level): checked only when a NEW chat would be created */
-  const { data: freshProf } = await sb.from('profiles').select('*').eq('id', uid).single();
+  const { data: freshProf } = await sb.from('profiles').select(PROFILE_COLS).eq('id', uid).single();
   if (freshProf) profilesCache[uid] = freshProf;
   const target = freshProf || prof(uid);
   if (target.msg_privacy === 'nobody') { toast('এই ব্যবহারকারী মেসেজ গ্রহণ করেন না'); return; }
@@ -2823,6 +2866,11 @@ async function startChat(uid){
   if (id) openChat(id); else toast('চ্যাট খোলা যায়নি');
 }
 async function openGroupChat(gid){
+  try {
+    const { data, error } = await sb.rpc('rpc_start_group_chat', { p_group: gid });
+    if (!error && data) { openChat(data); return; }
+    if (error && !/PGRST202|42883|does not exist|Could not find/.test((error.code || '') + ' ' + (error.message || ''))) { toast('গ্রুপ চ্যাট খোলা যায়নি'); return; }
+  } catch (e) {}
   const { data: existing } = await sb.from('conversations').select('id').eq('group_id', gid).maybeSingle();
   if (existing) { openChat(existing.id); return; }
   const newId = crypto.randomUUID();
@@ -3781,7 +3829,7 @@ async function renderAdmin(){
     cnt('profiles', q => q.gte('created_at', dayStart.toISOString())),
     cnt('posts', q => q.gte('created_at', dayStart.toISOString())),
     sb.from('reports').select('*').order('created_at', { ascending: false }).limit(50),
-    sb.from('profiles').select('*').order('created_at', { ascending: false }).limit(30),
+    sb.from('profiles').select(PROFILE_COLS).order('created_at', { ascending: false }).limit(30),
     sb.from('posts').select('*').order('created_at', { ascending: false }).limit(10),
     sb.from('profiles').select('created_at').gte('created_at', weekStart.toISOString()).limit(1000),
     sb.from('posts').select('created_at').gte('created_at', weekStart.toISOString()).limit(1000),
@@ -4104,8 +4152,8 @@ function toggleLang(){
 const REASONS = { welcome: 'স্বাগত বোনাস 🎉', login: 'দৈনিক লগইন বোনাস', post: 'পোস্ট করার পুরস্কার', comment: 'মন্তব্যের পুরস্কার', invite: 'বন্ধু আমন্ত্রণের পুরস্কার', quiz: 'কুইজ পুরস্কার', boost: 'পোস্ট বুস্ট', gift: 'উপহার পাঠিয়েছ', gift_received: 'উপহার পেয়েছ 🎁', badge: 'প্রিমিয়াম ব্যাজ', fund: 'গ্রুপ তহবিলে জমা', theme: 'প্রোফাইল থিম', admin: 'অ্যাডমিন দিয়েছে / ঠিক করেছে' };
 async function renderTokens(){
   curView = 'tokens'; renderShell();
-  const { data: fresh } = await sb.from('profiles').select('*').eq('id', me.id).single();
-  if (fresh) { me = fresh; profilesCache[me.id] = me; }
+  const { data: fresh } = await sb.from('profiles').select(PROFILE_COLS).eq('id', me.id).single();
+  if (fresh) { me = { ...fresh, birthday: me.birthday, emergency: me.emergency, last_login_date: me.last_login_date, login_streak: me.login_streak }; profilesCache[me.id] = me; }
   view().innerHTML = `<div class="view">
     <div class="wallet"><small>তোমার ব্যালেন্স</small><div class="bal"><span class="coin">অ</span>${bn(me.tokens)} টোকেন</div>
     <small>প্রতিদিন লগইন, পোস্ট আর মন্তব্য করে টোকেন আয় করো</small><br><small>🔥 লগইন স্ট্রিক: ${bn(me.login_streak || 0)} দিন</small></div>
