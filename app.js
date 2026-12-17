@@ -809,7 +809,7 @@ function renderAuth(mode = 'login'){
         : `<button class="btn block" onclick="doSignup()">অ্যাকাউন্ট খোলো</button>
            <p style="text-align:center;margin-top:15px;font-size:13.5px;color:var(--mut)">আগে থেকেই অ্যাকাউন্ট আছে? <a href="#" onclick="renderAuth('login');return false"><b>লগ ইন করো</b></a></p>`}
     </div>
-    <p style="text-align:center;color:var(--faint);font-size:11.5px;padding:18px 0 6px">© 2026 আড্ডাBook · LIMON Labs</p></div>`;
+    <p style="text-align:center;color:var(--faint);font-size:11.5px;padding:18px 0 6px">© 2026 আড্ডাBook · তৈরি: Md Mamun Hossen Limon</p></div>`;
 }
 let userCheckTimer = null;
 async function checkUsername(){
@@ -901,7 +901,7 @@ function renderOtp(email){
       <p style="text-align:center;margin-top:15px;font-size:13.5px;color:var(--mut)">কোড পাওনি? <a href="#" onclick="doResendOtp();return false"><b>আবার কোড পাঠাও</b></a></p>
       <p style="text-align:center;margin-top:8px;font-size:13.5px;color:var(--mut)"><a href="#" onclick="renderAuth('login');return false">লগ ইন পর্দায় ফিরে যাও</a></p>
     </div>
-    <p style="text-align:center;color:var(--faint);font-size:11.5px;padding:18px 0 6px">© 2026 আড্ডাBook · LIMON Labs</p></div>`;
+    <p style="text-align:center;color:var(--faint);font-size:11.5px;padding:18px 0 6px">© 2026 আড্ডাBook · তৈরি: Md Mamun Hossen Limon</p></div>`;
 }
 async function doVerifyOtp(){
   const code = $('#otpCode').value.trim();
@@ -927,7 +927,7 @@ function authShell(sub, inner){
       <div style="font-size:25px;font-weight:800;position:relative;z-index:1">আড্ডাBook</div>
       <p style="font-size:13.5px;opacity:.88;margin-top:5px;position:relative;z-index:1">${sub}</p></div>
     <div class="loginbox">${inner}</div>
-    <p style="text-align:center;color:var(--faint);font-size:11.5px;padding:18px 0 6px">© 2026 আড্ডাBook · LIMON Labs</p></div>`;
+    <p style="text-align:center;color:var(--faint);font-size:11.5px;padding:18px 0 6px">© 2026 আড্ডাBook · তৈরি: Md Mamun Hossen Limon</p></div>`;
 }
 function renderForgot(){
   authShell('পাসওয়ার্ড রিসেট', `
