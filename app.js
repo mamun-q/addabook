@@ -184,7 +184,38 @@ function timeAgo(ts){
   if (s < 86400 * 30) return bn(Math.floor(s / 86400)) + ' দিন আগে';
   return new Date(ts).toLocaleDateString('bn-BD');
 }
+
+/* Loading UX (2026-12-22): skeleton cards instead of a plain
+   "loading" line, only in the region that is loading (shell, composer
+   and nav stay usable), plus a busy-button guard so double-taps on a
+   slow network cannot duplicate posts/messages/requests. */
+function skelCards(n = 2){
+  const card = '<div class="card skel-post" aria-hidden="true"><div class="skel-row"><div class="skel skel-av"></div><div class="skel-lines"><div class="skel skel-line short"></div><div class="skel skel-line tiny"></div></div></div><div class="skel skel-line"></div><div class="skel skel-line"></div><div class="skel skel-img"></div></div>';
+  return `<div class="skel-list" role="status" aria-busy="true" aria-label="লোড হচ্ছে">${card.repeat(n)}</div>`;
+}
+const busyBtns = new Set();
+function releaseBusy(btn){
+  if (!busyBtns.has(btn)) return;
+  busyBtns.delete(btn);
+  if (btn.isConnected){ btn.disabled = false; btn.classList.remove('btn-loading'); btn.removeAttribute('aria-busy'); }
+}
+function releaseAllBusy(){ [...busyBtns].forEach(releaseBusy); }
+function markBusy(btn){
+  if (!btn || btn.disabled || busyBtns.has(btn)) return false;
+  btn.disabled = true; btn.classList.add('btn-loading'); btn.setAttribute('aria-busy', 'true');
+  busyBtns.add(btn); setTimeout(() => releaseBusy(btn), 20000);
+  return true;
+}
+const BUSY_ONCLICK = /^(doLogin|doSignup|googleLogin|doVerifyOtp|doResendOtp|doForgot|doRecovery|doSetPassword|submitPost|submitStory|addComment|sendMsg|sendFriendReq|respondReq|createGroup|createPage|createEvent|createAlbum|addListing|deleteListing|serviceAdd|addHabit|addPet|deletePet|sendAnon|answerAnon|buyTheme|giftTokens|contributeFund|leaveGroup|togglePageFollow|toggleRsvp|toggleCloseFriend|saveEdit|deletePost|boostPost|reportItem|blockUser|welcomeClaim|welcomeDone|epSave|famSend|famAccept|famRemove)\b/;
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest?.('button[onclick]');
+  if (!btn || !BUSY_ONCLICK.test(btn.getAttribute('onclick') || '')) return;
+  if (btn.disabled || busyBtns.has(btn)){ e.preventDefault(); e.stopPropagation(); return; }
+  markBusy(btn);
+}, true);
+
 function toast(msg){
+  setTimeout(releaseAllBusy, 350);
   const old = document.querySelector('.toast'); if (old) old.remove();
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
   document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
@@ -1094,7 +1125,7 @@ async function downloadMyData(){
 }
 async function renderArchived(){
   curView = 'archived'; renderShell();
-  view().innerHTML = `<div class="view"><div style="padding:14px 16px;font-size:18px;font-weight:800">${ic('archive', 19)} আর্কাইভ করা পোস্ট</div><div id="archList"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+  view().innerHTML = `<div class="view"><div style="padding:14px 16px;font-size:18px;font-weight:800">${ic('archive', 19)} আর্কাইভ করা পোস্ট</div><div id="archList">${skelCards()}</div></div>`;
   const posts = await fetchPosts({ authorId: me.id, archivedOnly: true });
   const el = document.getElementById('archList');
   if (el) el.innerHTML = posts.length ? posts.map(postCard).join('') : '<div class="card empty">আর্কাইভে কিছু নেই</div>';
@@ -1102,7 +1133,7 @@ async function renderArchived(){
 async function renderVideos(){
   toast('এই অংশটা আপাতত বন্ধ আছে'); go('feed'); return;
   curView = 'videos'; renderShell();
-  view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('video', 19)} ভিডিও</div><div id="vidList"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+  view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('video', 19)} ভিডিও</div><div id="vidList">${skelCards()}</div></div>`;
   const { data } = await sb.from('posts').select('*').not('video_url', 'is', null).neq('video_url', '').order('created_at', { ascending: false }).limit(30);
   const posts = data && data.length ? await fetchPostsByIds(data) : [];
   const el = document.getElementById('vidList');
@@ -1154,7 +1185,7 @@ async function answerQuiz(idx, doneKey){
 async function renderLeaderboard(){
   toast('এই অংশটা আপাতত বন্ধ আছে'); go('feed'); return;
   curView = 'leaderboard'; renderShell();
-  view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('trophy', 19)} লিডারবোর্ড (টোকেন)</div><div class="card" id="lbList" style="padding:6px 15px"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+  view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('trophy', 19)} লিডারবোর্ড (টোকেন)</div><div class="card" id="lbList" style="padding:6px 15px">${skelCards()}</div></div>`;
   const { data } = await sb.from('profiles').select(PROFILE_COLS).order('tokens', { ascending: false }).limit(20);
   (data || []).forEach(p => profilesCache[p.id] = p);
   const el = document.getElementById('lbList');
@@ -1163,7 +1194,7 @@ async function renderLeaderboard(){
 async function renderAchievements(){
   toast('এই অংশটা আপাতত বন্ধ আছে'); go('feed'); return;
   curView = 'achieve'; renderShell();
-  view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('trophy', 19)} তোমার অর্জন</div><div id="achList"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+  view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('trophy', 19)} তোমার অর্জন</div><div id="achList">${skelCards()}</div></div>`;
   const [posts, likesGot] = await Promise.all([
     sb.from('posts').select('id', { count: 'exact', head: true }).eq('user_id', me.id),
     sb.from('posts').select('id').eq('user_id', me.id).limit(200)
@@ -1184,7 +1215,7 @@ async function renderAchievements(){
 }
 async function renderCreator(){
   curView = 'creator'; renderShell();
-  view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('chart', 19)} ক্রিয়েটর ড্যাশবোর্ড</div><div id="creBody"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+  view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('chart', 19)} ক্রিয়েটর ড্যাশবোর্ড</div><div id="creBody">${skelCards()}</div></div>`;
   const { data: myPosts } = await sb.from('posts').select('*').eq('user_id', me.id).order('created_at', { ascending: false }).limit(100);
   const posts = myPosts && myPosts.length ? await fetchPostsByIds(myPosts) : [];
   const totalLikes = posts.reduce((s, p) => s + (p._likes || 0), 0);
@@ -1209,7 +1240,7 @@ async function renderAlbums(uid = null){
   const owner = uid || me.id;
   view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('img', 19)} ছবির অ্যালবাম</div>
     ${owner === me.id ? `<div style="padding:12px 12px 0"><button class="btn block" onclick="createAlbumSheet()">+ নতুন অ্যালবাম</button></div>` : ''}
-    <div id="albumList" style="padding:12px"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+    <div id="albumList" style="padding:12px">${skelCards()}</div></div>`;
   const { data } = await sb.from('albums').select('*').eq('user_id', owner).order('created_at', { ascending: false });
   const el = document.getElementById('albumList');
   if (el) el.innerHTML = (data || []).length ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${data.map(a => `<button class="card" style="margin:0;text-align:left;cursor:pointer" onclick="openAlbum('${a.id}')"><b>${ic('folder', 15)} ${esc(a.name)}</b><br><small style="color:var(--mut)">${timeAgo(a.created_at)}</small></button>`).join('')}</div>` : '<div class="card empty" style="margin:0">কোনো অ্যালবাম নেই</div>';
@@ -1242,7 +1273,7 @@ async function renderPages(){
   curView = 'pages'; renderShell();
   view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('file', 19)} পেজ</div>
     <div style="padding:12px 12px 0"><button class="btn block" onclick="createPageSheet()">+ নতুন পেজ বানাও</button></div>
-    <div class="card" id="pageList" style="padding:6px 15px"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+    <div class="card" id="pageList" style="padding:6px 15px">${skelCards()}</div></div>`;
   const { data } = await sb.from('pages').select('*').order('created_at', { ascending: false }).limit(40);
   (data || []).forEach(pg => pagesCache[pg.id] = pg);
   const el = document.getElementById('pageList');
@@ -1274,7 +1305,7 @@ async function renderPageDetail(pageId){
       <button class="btn ${iFollow ? 'ghost' : ''}" onclick="togglePageFollow('${pageId}',${iFollow})">${iFollow ? 'ফলো করছ ✓' : 'ফলো করো'}</button>
       ${pg.created_by === me.id ? `<button class="btn" onclick="openComposer(null,'${pageId}')">পেজে পোস্ট করো</button> <button class="btn" style="background:var(--danger)" onclick="deletePageSheet('${pageId}')">পেজ মুছো</button>` : ''}
     </div></div>
-    <div class="seclabel">পেজের পোস্ট</div><div id="pagePosts"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+    <div class="seclabel">পেজের পোস্ট</div><div id="pagePosts">${skelCards()}</div></div>`;
   const { data: raw } = await sb.from('posts').select('*').eq('page_id', pageId).order('created_at', { ascending: false }).limit(30);
   const posts = raw && raw.length ? await fetchPostsByIds(raw) : [];
   const el = document.getElementById('pagePosts');
@@ -1290,7 +1321,7 @@ async function renderEvents(){
   curView = 'events'; renderShell();
   view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('calendar', 19)} ইভেন্ট</div>
     <div style="padding:12px 12px 0"><button class="btn block" onclick="createEventSheet()">+ নতুন ইভেন্ট</button></div>
-    <div id="eventList" style="padding:0 0 12px"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+    <div id="eventList" style="padding:0 0 12px">${skelCards()}</div></div>`;
   const { data } = await sb.from('events').select('*').gte('starts_at', new Date(Date.now() - 864e5).toISOString()).order('starts_at').limit(40);
   const ids = (data || []).map(e => e.id);
   const { data: rsvps } = ids.length ? await sb.from('event_rsvps').select('*').in('event_id', ids) : { data: [] };
@@ -1328,7 +1359,7 @@ async function renderService(tab = 'blood'){
   view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('hand', 19)} সেবা বোর্ড</div>
     <div class="seg"><button class="${tab === 'blood' ? 'on' : ''}" onclick="renderService('blood')">${ic('droplet', 15)} রক্ত</button><button class="${tab === 'lost' ? 'on' : ''}" onclick="renderService('lost')">${ic('search', 15)} হারানো-প্রাপ্তি</button><button class="${tab === 'jobs' ? 'on' : ''}" onclick="renderService('jobs')">${ic('briefcase', 15)} চাকরি</button></div>
     <div style="padding:12px 12px 0"><button class="btn block" onclick="serviceAddSheet('${tab}')">+ নতুন পোস্ট দাও</button></div>
-    <div id="svcList" style="padding:0 0 12px"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+    <div id="svcList" style="padding:0 0 12px">${skelCards()}</div></div>`;
   const table = tab === 'blood' ? 'blood_requests' : tab === 'lost' ? 'lost_items' : 'jobs';
   const { data } = await sb.from(table).select('*').order('created_at', { ascending: false }).limit(40);
   await cacheProfiles((data || []).map(r => r.user_id));
@@ -1366,7 +1397,7 @@ async function renderMarket(cat = 'সব'){
   view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('bag', 19)} আড্ডা বাজার</div>
     <div style="display:flex;gap:6px;padding:12px 12px 0;flex-wrap:wrap">${cats.map(c => `<button class="btn ${c === cat ? '' : 'ghost'} sm" onclick="renderMarket('${c}')">${c}</button>`).join('')}</div>
     <div style="padding:12px 12px 0"><button class="btn block" onclick="listingSheet()">+ বিজ্ঞাপন দাও</button></div>
-    <div id="mktList" style="padding:12px"><div class="empty">লোড হচ্ছে...</div></div>
+    <div id="mktList" style="padding:12px">${skelCards()}</div>
     <p style="padding:0 16px 8px;font-size:12px;color:var(--mut)">⚠️ কেনাবেচায় নিজে যাচাই করে লেনদেন করো — অগ্রিম টাকা পাঠানোর আগে সাবধান।</p></div>`;
   let q = sb.from('listings').select('*').order('created_at', { ascending: false }).limit(40);
   if (cat !== 'সব') q = q.eq('category', cat);
@@ -1417,7 +1448,7 @@ async function renderHabits(){
   curView = 'habits'; renderShell();
   view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('sprout', 19)} অভ্যাস ট্র্যাকার</div>
     <div style="padding:12px 12px 0"><button class="btn block" onclick="habitSheet()">+ নতুন অভ্যাস</button></div>
-    <div id="habitList" style="padding:0 0 12px"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+    <div id="habitList" style="padding:0 0 12px">${skelCards()}</div></div>`;
   const { data: habits } = await sb.from('habits').select('*').eq('user_id', me.id).order('created_at');
   const todayStr = new Date().toISOString().slice(0, 10);
   const { data: logs } = await sb.from('habit_logs').select('*').eq('user_id', me.id).gte('day', new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10));
@@ -1451,7 +1482,7 @@ async function renderPets(){
   curView = 'pets'; renderShell();
   view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('paw', 19)} পোষা প্রাণীর প্রোফাইল</div>
     <div style="padding:12px 12px 0"><button class="btn block" onclick="petSheet()">+ আমার পোষা প্রাণী যোগ করো</button></div>
-    <div id="petList" style="padding:12px"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+    <div id="petList" style="padding:12px">${skelCards()}</div></div>`;
   const { data } = await sb.from('pets').select('*').order('created_at', { ascending: false }).limit(40);
   await cacheProfiles((data || []).map(p => p.user_id));
   const el = document.getElementById('petList');
@@ -1485,7 +1516,7 @@ async function renderAnon(){
   curView = 'anon'; renderShell();
   view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('eyeOff', 19)} বেনামি প্রশ্নের ইনবক্স</div>
     <p style="padding:6px 16px 0;font-size:13px;color:var(--mut)">বন্ধুরা তোমার প্রোফাইল থেকে বেনামে প্রশ্ন করতে পারে। উত্তর দিলে সেটা তোমার উত্তরের জায়গায় দেখা যাবে।</p>
-    <div id="anonList" style="padding:0 0 12px"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+    <div id="anonList" style="padding:0 0 12px">${skelCards()}</div></div>`;
   const { data } = await sb.from('anon_questions').select('*').eq('target', me.id).order('created_at', { ascending: false }).limit(40);
   const el = document.getElementById('anonList');
   if (el) el.innerHTML = (data || []).length ? data.map(q => `<div class="card"><p style="font-size:14.5px">❓ ${esc(q.body)}</p><small style="color:var(--faint)">${timeAgo(q.created_at)}</small>${q.answer ? `<p style="margin-top:8px;background:var(--bg2,#F5F3FF);padding:9px 11px;border-radius:10px;font-size:14px">💬 তোমার উত্তর: ${esc(q.answer)}</p>` : `<div style="display:flex;gap:8px;margin-top:9px"><input class="field" style="margin:0;flex:1" id="ans-${q.id}" placeholder="উত্তর লেখো..."><button class="btn sm" onclick="answerAnon('${q.id}')">উত্তর দাও</button></div>`}</div>`).join('') : '<div class="card empty">এখনো কোনো বেনামি প্রশ্ন আসেনি</div>';
@@ -1499,7 +1530,7 @@ async function renderCloseFriends(){
   curView = 'closefriends'; renderShell();
   view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('heart', 19)} কাছের বন্ধুরা</div>
     <p style="padding:6px 16px 0;font-size:13px;color:var(--mut)">পোস্ট করার সময় "কাছের বন্ধুরা" বেছে নিলে শুধু এরাই দেখবে।</p>
-    <div class="card" id="cfList" style="padding:6px 15px"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+    <div class="card" id="cfList" style="padding:6px 15px">${skelCards()}</div></div>`;
   await loadMyRelations();
   await cacheProfiles([...friendIds]);
   const el = document.getElementById('cfList');
@@ -1934,7 +1965,7 @@ async function addComment(postId, ownerId){
   openComments(postId); refreshPost(postId);
 }
 function postMenu(postId){
-  sheet(`<h3>পোস্টের অপশন</h3><div id="pmenu">লোড হচ্ছে...</div>`);
+  sheet(`<h3>পোস্টের অপশন</h3><div id="pmenu">${skelCards(1)}</div>`);
   sb.from('posts').select('*').eq('id', postId).single().then(async ({ data: p }) => {
     if (!p) { closeSheet(); return; }
     const mine = p.user_id === me.id;
@@ -2193,7 +2224,7 @@ async function renderFeed(tagFilter = null){
     </div>
     ${tagFilter ? `<div style="padding:12px 16px 0;font-size:14px">ট্যাগ: <b>#${esc(tagFilter)}</b> <a href="#" onclick="renderFeed();return false">${ic('x', 13)} সব দেখো</a></div>` : ''}
     <div id="feedBanners" style="padding:12px 12px 0"></div>
-    <div id="feedList"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+    <div id="feedList">${skelCards()}</div></div>`;
   renderStoriesRow();
   specialBanners().then(b => { const el = document.getElementById('feedBanners'); if (el) el.innerHTML = (ANNOUNCEMENT.on && ANNOUNCEMENT.text ? `<div class="card" style="background:linear-gradient(120deg,#eef2ff,#fae8ff)"><b>${ic('bell', 15)} ঘোষণা</b><div style="font-size:14px;margin-top:3px">${esc(ANNOUNCEMENT.text)}</div></div>` : '') + b; });
   let posts = await fetchPosts(tagFilter ? { tag: tagFilter } : {});
@@ -2214,7 +2245,7 @@ async function renderFriends(tab = 'suggest'){
       <button class="${tab === 'requests' ? 'on' : ''}" onclick="renderFriends('requests')">অনুরোধ</button>
       <button class="${tab === 'mine' ? 'on' : ''}" onclick="renderFriends('mine')">আমার বন্ধু</button>
     </div>
-    <div id="friendsBody"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+    <div id="friendsBody">${skelCards()}</div></div>`;
   const body = $('#friendsBody');
   if (tab === 'suggest') {
     const { data: all } = await sb.from('profiles').select(PROFILE_COLS).neq('id', me.id).limit(60);
@@ -2264,7 +2295,7 @@ async function toggleFollow(uid, btn){
 async function renderTrending(){
   curView = 'trending'; renderShell();
   view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">ট্রেন্ডিং</div>
-    <div class="card" id="trendTags" style="padding:6px 15px"><div class="empty">লোড হচ্ছে...</div></div>
+    <div class="card" id="trendTags" style="padding:6px 15px">${skelCards()}</div>
     <div class="seclabel">জনপ্রিয় পোস্ট</div><div id="trendPosts"></div></div>`;
   const since = new Date(Date.now() - 7 * 864e5).toISOString();
   const { data: posts } = await sb.from('posts').select('body').gte('created_at', since).limit(300);
@@ -2310,7 +2341,7 @@ function doSearch(q){
 const NOTIF_TEXT = { like: 'তোমার পোস্টে লাইক দিয়েছে', comment: 'তোমার পোস্টে মন্তব্য করেছে', friend_request: 'তোমাকে বন্ধুর অনুরোধ পাঠিয়েছে', friend_accept: 'তোমার বন্ধুর অনুরোধ গ্রহণ করেছে', follow: 'তোমাকে ফলো করেছে', gift: 'তোমাকে ১০০ টোকেন উপহার পাঠিয়েছে', match: 'তোমার সাথে ম্যাচ হয়েছে 💘', message: 'তোমাকে মেসেজ পাঠিয়েছে', anon: '🙈 তোমার কাছে একটা বেনামি প্রশ্ন এসেছে', family: 'তোমাকে পরিবারের সদস্য হিসেবে যোগ করতে চায়', support: 'তোমার রিপোর্টে সাড়া দিয়েছে — সাপোর্ট ইনবক্স দেখো', announcement: 'একটা ঘোষণা পাঠিয়েছে', login_alert: 'নতুন ডিভাইস থেকে তোমার অ্যাকাউন্টে লগইন হয়েছে — তুমি না হলে এখনই পাসওয়ার্ড বদলাও' };
 async function renderNotifs(){
   curView = 'notifs'; renderShell();
-  view().innerHTML = `<div class="view"><div style="padding:14px 16px;font-size:18px;font-weight:800">নোটিফিকেশন</div><div id="notifList"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+  view().innerHTML = `<div class="view"><div style="padding:14px 16px;font-size:18px;font-weight:800">নোটিফিকেশন</div><div id="notifList">${skelCards()}</div></div>`;
   const { data } = await sb.from('notifications').select('*').eq('user_id', me.id).order('created_at', { ascending: false }).limit(40);
   await cacheProfiles((data || []).map(n => n.actor_id));
   $('#notifList').innerHTML = (data || []).length ? data.map(n => { const a = prof(n.actor_id); return `<div class="notif ${n.is_read ? '' : 'is-unread'}">${avatar(a, 42, 16)}<div><p><b>${esc(a.name)}</b> ${n.body ? esc(n.body) : (NOTIF_TEXT[n.type] || 'নতুন আপডেট')}</p><small>${timeAgo(n.created_at)}</small></div></div>`; }).join('') : '<div class="empty">কোনো নোটিফিকেশন নেই</div>';
@@ -2384,9 +2415,9 @@ async function renderProfile(uid){
       ${mine && !p.work && !p.education && !p.hometown ? `<button class="btn ghost sm" style="margin-top:8px" onclick="editProfile()">+ পরিচিতি যোগ করো</button>` : ''}
     </div>
     <div id="profFamily"></div>
-    <div class="seclabel">ছবি</div><div id="profPhotos" style="padding:0 12px"><div class="empty">লোড হচ্ছে...</div></div>
-    <div class="seclabel">বন্ধুরা · ${bn(friendCount)}</div><div id="profFriends" style="padding:0 12px"><div class="empty">লোড হচ্ছে...</div></div>
-    <div class="seclabel">পোস্টসমূহ</div><div id="profPosts"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+    <div class="seclabel">ছবি</div><div id="profPhotos" style="padding:0 12px">${skelCards()}</div>
+    <div class="seclabel">বন্ধুরা · ${bn(friendCount)}</div><div id="profFriends" style="padding:0 12px">${skelCards()}</div>
+    <div class="seclabel">পোস্টসমূহ</div><div id="profPosts">${skelCards()}</div></div>`;
   const posts = await fetchPosts({ authorId: uid });
   posts.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
   const pp = document.getElementById('profPosts');
@@ -2424,7 +2455,7 @@ function showProfileQR(uid){
 }
 async function renderViewers(){
   curView = 'viewers'; renderShell();
-  view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('eye', 19)} প্রোফাইল দর্শক</div><div class="card" id="viewerList" style="padding:6px 15px"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+  view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('eye', 19)} প্রোফাইল দর্শক</div><div class="card" id="viewerList" style="padding:6px 15px">${skelCards()}</div></div>`;
   const { data } = await sb.from('profile_views').select('*').eq('profile', me.id).order('created_at', { ascending: false }).limit(40);
   await cacheProfiles((data || []).map(v => v.viewer));
   const el = document.getElementById('viewerList');
@@ -2456,7 +2487,7 @@ function famAddSheet(){
   sheet(`<h3>${ic('users', 18)} পরিবারের সদস্য যোগ করো</h3>
     <select class="field" id="famRel">${FAM_RELS.map(r => `<option>${r}</option>`).join('')}</select>
     <p style="font-size:12.5px;color:var(--mut);margin:4px 0 8px">সম্পর্ক বেছে বন্ধুকে চাপ দাও — তার কাছে অনুরোধ যাবে, সে গ্রহণ করলেই দুজনের প্রোফাইলে দেখাবে।</p>
-    <div id="famPick"><div class="empty">লোড হচ্ছে...</div></div>`);
+    <div id="famPick">${skelCards()}</div>`);
   cacheProfiles([...friendIds]).then(() => {
     const el = $('#famPick'); if (!el) return;
     const list = [...friendIds].map(id => prof(id)).filter(p => p && p.id);
@@ -2606,7 +2637,7 @@ function editProfile(){
 }
 async function renderSaved(){
   curView = 'saved'; renderShell();
-  view().innerHTML = `<div class="view"><div style="padding:14px 16px;font-size:18px;font-weight:800">সেভ করা পোস্ট</div><div id="savedList"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+  view().innerHTML = `<div class="view"><div style="padding:14px 16px;font-size:18px;font-weight:800">সেভ করা পোস্ট</div><div id="savedList">${skelCards()}</div></div>`;
   const posts = await fetchPosts({ savedOnly: true });
   $('#savedList').innerHTML = posts.length ? posts.map(postCard).join('') : '<div class="card empty">কোনো সেভ করা পোস্ট নেই</div>';
 }
@@ -2618,7 +2649,7 @@ async function renderGroups(){
   curView = 'groups'; renderShell();
   view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">গ্রুপ</div>
     <div style="padding:12px 12px 0"><button class="btn block" onclick="createGroupSheet()">+ নতুন গ্রুপ বানাও</button></div>
-    <div class="card" id="groupList" style="padding:6px 15px"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+    <div class="card" id="groupList" style="padding:6px 15px">${skelCards()}</div></div>`;
   const { data: groups } = await sb.from('groups').select('*').order('created_at', { ascending: false }).limit(60);
   const { data: members } = await sb.from('group_members').select('group_id');
   const counts = {}; (members || []).forEach(m => counts[m.group_id] = (counts[m.group_id] || 0) + 1);
@@ -2673,7 +2704,7 @@ async function renderGroupDetail(gid){
     <div class="card" style="margin:12px"><b>${ic('wallet', 16)} গ্রুপ তহবিল</b><div id="fundBox" style="margin-top:6px"><small style="color:var(--mut)">লোড হচ্ছে...</small></div>
       <div style="display:flex;gap:8px;margin-top:8px"><input class="field" type="number" id="fundAmt" placeholder="টোকেনের পরিমাণ" style="margin:0;flex:1" min="1" max="1000"><button class="btn sm" onclick="contributeFund('${gid}')">জমা দাও</button></div>
       <div id="fundTxns" style="margin-top:8px"></div></div>
-    <div class="seclabel">গ্রুপের পোস্ট</div><div id="groupPosts"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+    <div class="seclabel">গ্রুপের পোস্ট</div><div id="groupPosts">${skelCards()}</div></div>`;
   const posts = await fetchPosts({ groupId: gid });
   $('#groupPosts').innerHTML = posts.length ? posts.map(postCard).join('') : '<div class="card empty">এই গ্রুপে এখনো পোস্ট নেই</div>';
   loadFund(gid);
@@ -2744,7 +2775,7 @@ async function rowDeleteConvGo(convId){
   if (activeChat) { activeChat = null; renderChatList(); } else renderChatList(chatListMode);
 }
 async function composeSheet(){
-  sheet(`<h3>${ic('edit', 18)} নতুন মেসেজ</h3><input class="field" id="compQ" placeholder="বন্ধু খোঁজো..." oninput="composeFilter(this.value)"><div id="compList"><div class="empty">লোড হচ্ছে...</div></div>`);
+  sheet(`<h3>${ic('edit', 18)} নতুন মেসেজ</h3><input class="field" id="compQ" placeholder="বন্ধু খোঁজো..." oninput="composeFilter(this.value)"><div id="compList">${skelCards()}</div>`);
   await cacheProfiles([...friendIds]);
   window.__compFriends = [...friendIds].map(id => prof(id)).filter(p => p && p.id);
   composeFilter('');
@@ -2787,7 +2818,7 @@ async function renderChatList(mode = 'main'){
   chatListMode = mode;
   if (typingChannel) { sb.removeChannel(typingChannel); typingChannel = null; }
   const head = mode === 'archived' ? 'আর্কাইভ করা চ্যাট' : mode === 'restricted' ? 'রেস্ট্রিক্ট করা চ্যাট' : mode === 'requests' ? 'মেসেজ রিকুয়েস্ট' : 'চ্যাট';
-  view().innerHTML = `<div class="view"><div style="padding:14px 16px;font-size:18px;font-weight:800;display:flex;align-items:center;gap:9px">${mode !== 'main' ? `<button class="icb" style="width:34px;height:34px" onclick="renderChatList()">←</button>` : ''}${head}${mode === 'main' ? `<button class="icb" style="width:34px;height:34px;margin-left:auto" onclick="composeSheet()" aria-label="নতুন মেসেজ">${ic('edit', 16)}</button><button class="icb" style="width:34px;height:34px" onclick="renderMsgSettings()" aria-label="মেসেজিং সেটিংস">${ic('gear', 16)}</button>` : ''}</div>${mode === 'main' ? '<div id="notesStrip"></div>' : ''}<div id="chatList"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+  view().innerHTML = `<div class="view"><div style="padding:14px 16px;font-size:18px;font-weight:800;display:flex;align-items:center;gap:9px">${mode !== 'main' ? `<button class="icb" style="width:34px;height:34px" onclick="renderChatList()">←</button>` : ''}${head}${mode === 'main' ? `<button class="icb" style="width:34px;height:34px;margin-left:auto" onclick="composeSheet()" aria-label="নতুন মেসেজ">${ic('edit', 16)}</button><button class="icb" style="width:34px;height:34px" onclick="renderMsgSettings()" aria-label="মেসেজিং সেটিংস">${ic('gear', 16)}</button>` : ''}</div>${mode === 'main' ? '<div id="notesStrip"></div>' : ''}<div id="chatList">${skelCards()}</div></div>`;
   if (mode === 'main') renderNotesStrip();
   const { data: myConvs } = await sb.from('conversation_members').select('*').eq('user_id', me.id);
   const ids = (myConvs || []).map(r => r.conversation_id);
@@ -2971,7 +3002,7 @@ async function openChat(convId){
     ${conv && conv.announcement ? `<div class="annbar">${ic('pin', 13)}<span class="usercontent" style="flex:1;min-width:0">${esc(conv.announcement)}</span></div>` : ''}
     ${isReq ? `<div class="annbar" id="reqBar" style="background:#EEF2FF">${ic('msg', 14)}<span style="flex:1;min-width:0"><b>${esc(prof(otherRow.user_id).name)}</b> তোমাকে মেসেজ পাঠাতে চায়<br><small style="color:var(--mut)">গ্রহণ করলে চ্যাটটি মূল লিস্টে যাবে</small></span><button class="btn sm" onclick="acceptRequest('${convId}')">গ্রহণ করো</button><button class="btn ghost sm" onclick="deleteRequest('${convId}')">মুছো</button><button class="btn ghost sm" style="color:var(--danger)" onclick="blockRequest('${otherRow.user_id}','${convId}')">ব্লক</button></div>` : ''}
     <div id="typingLine" style="display:none;padding:5px 16px;font-size:12px;color:var(--mut);background:var(--card);border-bottom:1px solid var(--line2)"></div>
-    <div id="msgScroll" ${th ? `style="background:linear-gradient(165deg,${th[1]}24,${th[2]}24)"` : ''}><div id="msgList" style="padding:10px 0 4px"><div class="empty">লোড হচ্ছে...</div></div></div>
+    <div id="msgScroll" ${th ? `style="background:linear-gradient(165deg,${th[1]}24,${th[2]}24)"` : ''}><div id="msgList" style="padding:10px 0 4px">${skelCards()}</div></div>
     <div id="replyBar"></div>
     <div class="chatbar"><button class="icb opt" onclick="chatPollSheet()" aria-label="পোল">${ic('chart', 18)}</button><button class="icb opt" onclick="stickerSheet('${convId}')" aria-label="স্টিকার">${I.smile}</button><label class="icb" style="cursor:pointer" aria-label="ফাইল পাঠাও">${ic('clip')}<input type="file" style="display:none" onchange="sendFileMsg('${convId}',this)"></label><label class="icb" style="cursor:pointer" aria-label="ভয়েস মেসেজ">${I.mic}<input type="file" accept="audio/*" style="display:none" onchange="sendVoiceMsg('${convId}',this)"></label><input id="msgInput" placeholder="মেসেজ লেখো..." oninput="onMsgInput()" onkeydown="if(event.key==='Enter')sendMsg('${convId}')"><button class="quickbtn" onclick="sendQuickEmoji('${convId}')" aria-label="কুইক রিঅ্যাকশন">${esc((chatMeta.myRow && chatMeta.myRow.quick_emoji) || '❤️')}</button><button class="send" onclick="sendMsg('${convId}')">${ic('send', 18)}</button></div></div>`;
   if (!me.hide_reads && !isReq) {
@@ -3347,7 +3378,7 @@ async function infoMarkUnread(){
   closeSheet(); toast('না-পড়া ধরা হয়েছে'); renderChatList();
 }
 async function shareContactSheet(){
-  sheet(`<h3>${ic('share', 18)} কন্টাক্ট শেয়ার করো</h3><div id="ccList"><div class="empty">লোড হচ্ছে...</div></div>`);
+  sheet(`<h3>${ic('share', 18)} কন্টাক্ট শেয়ার করো</h3><div id="ccList">${skelCards()}</div>`);
   await cacheProfiles([...friendIds]);
   const list = [...friendIds].map(id => prof(id)).filter(p => p && p.id && p.id !== me.id);
   const el = $('#ccList'); if (!el) return;
@@ -3369,7 +3400,7 @@ function groupWithSheet(){
   sheet(`<h3>${ic('users', 18)} গ্রুপ চ্যাট তৈরি করো</h3>
     <input class="field" id="gwName" placeholder="গ্রুপের নাম">
     <p style="font-size:12.5px;color:var(--mut);margin:6px 0">বন্ধুদের টিক দাও — যাদের নিয়ে গ্রুপ হবে:</p>
-    <div id="gwList"><div class="empty">লোড হচ্ছে...</div></div>
+    <div id="gwList">${skelCards()}</div>
     <button class="btn block" style="margin-top:10px" onclick="createGroupWith()">গ্রুপ বানাও</button>`);
   cacheProfiles([...friendIds]).then(() => {
     const el = $('#gwList'); if (!el) return;
@@ -3447,7 +3478,7 @@ async function removeChatMember(uid){
 /* ---------- chat memories: all media shared in this conversation ---------- */
 async function chatMediaSheet(){
   const { conv } = chatMeta; if (!conv) return;
-  sheet(`<h3>${ic('img', 18)} এই চ্যাটের মিডিয়া</h3><div id="cmBody"><div class="empty">লোড হচ্ছে...</div></div>`);
+  sheet(`<h3>${ic('img', 18)} এই চ্যাটের মিডিয়া</h3><div id="cmBody">${skelCards()}</div>`);
   const { data } = await sb.from('messages').select('*').eq('conversation_id', conv.id).order('created_at', { ascending: false }).limit(500);
   const el = $('#cmBody'); if (!el) return;
   const media = (data || []).map(m => ({ m, md: chatMediaOf(m) })).filter(x => x.md && (x.md.type === 'image' || x.md.type === 'audio'));
@@ -3630,7 +3661,7 @@ async function toggleHideReads(){
    status and reply, and can send a free-form help request (reports target_type 'support'). */
 async function renderSupportInbox(){
   curView = 'support'; renderShell(); window.scrollTo(0, 0);
-  view().innerHTML = `<div class="view"><div style="padding:14px 16px;font-size:18px;font-weight:800;display:flex;align-items:center;gap:9px"><button class="icb" style="width:34px;height:34px" onclick="go('settings')">←</button>সাপোর্ট ইনবক্স</div><div class="empty">লোড হচ্ছে...</div></div>`;
+  view().innerHTML = `<div class="view"><div style="padding:14px 16px;font-size:18px;font-weight:800;display:flex;align-items:center;gap:9px"><button class="icb" style="width:34px;height:34px" onclick="go('settings')">←</button>সাপোর্ট ইনবক্স</div>${skelCards()}</div>`;
   const { data: reps } = await sb.from('reports').select('*').eq('reporter', me.id).order('created_at', { ascending: false }).limit(50);
   const stTxt = { open: 'পর্যালোচনায় আছে', actioned: 'ব্যবস্থা নেওয়া হয়েছে', dismissed: 'বন্ধ করা হয়েছে' };
   const stCol = { open: 'var(--acc)', actioned: 'var(--ok)', dismissed: 'var(--mut)' };
@@ -3684,7 +3715,7 @@ function renderHelp(){
 /* My login devices (login_devices rows written at boot). */
 async function renderDevices(){
   curView = 'devices'; renderShell(); window.scrollTo(0, 0);
-  view().innerHTML = `<div class="view"><div style="padding:14px 16px;font-size:18px;font-weight:800;display:flex;align-items:center;gap:9px"><button class="icb" style="width:34px;height:34px" onclick="go('settings')">←</button>লগইন করা ডিভাইস</div><div class="empty">লোড হচ্ছে...</div></div>`;
+  view().innerHTML = `<div class="view"><div style="padding:14px 16px;font-size:18px;font-weight:800;display:flex;align-items:center;gap:9px"><button class="icb" style="width:34px;height:34px" onclick="go('settings')">←</button>লগইন করা ডিভাইস</div>${skelCards()}</div>`;
   const myDev = localStorage.getItem('adda-device');
   const { data: devs } = await sb.from('login_devices').select('*').eq('user_id', me.id).order('last_seen', { ascending: false }).limit(20);
   const shortUa = ua => { ua = ua || ''; const br = /Firefox\/[\d.]+/.test(ua) ? 'Firefox' : /Edg\//.test(ua) ? 'Edge' : /Chrome\/[\d.]+/.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'ব্রাউজার'; const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : ''; return br + (os ? ' · ' + os : ''); };
@@ -3697,7 +3728,7 @@ async function renderDevices(){
 /* My activity: my recent comments and likes in one place. */
 async function renderMyActivity(){
   curView = 'activity'; renderShell(); window.scrollTo(0, 0);
-  view().innerHTML = `<div class="view"><div style="padding:14px 16px;font-size:18px;font-weight:800;display:flex;align-items:center;gap:9px"><button class="icb" style="width:34px;height:34px" onclick="go('settings')">←</button>আমার কার্যকলাপ</div><div class="empty">লোড হচ্ছে...</div></div>`;
+  view().innerHTML = `<div class="view"><div style="padding:14px 16px;font-size:18px;font-weight:800;display:flex;align-items:center;gap:9px"><button class="icb" style="width:34px;height:34px" onclick="go('settings')">←</button>আমার কার্যকলাপ</div>${skelCards()}</div>`;
   const [{ data: myComments }, { data: myLikes }] = await Promise.all([
     sb.from('comments').select('*').eq('user_id', me.id).order('created_at', { ascending: false }).limit(20),
     sb.from('likes').select('*').eq('user_id', me.id).order('created_at', { ascending: false }).limit(20)
@@ -3886,7 +3917,7 @@ function adminCsv(kind){
 async function renderAdmin(){
   if (!me.is_admin) { go('feed'); return; }
   curView = 'admin'; renderShell();
-  view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('shield', 19)} অ্যাডমিন ড্যাশবোর্ড</div><div class="empty">লোড হচ্ছে...</div></div>`;
+  view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('shield', 19)} অ্যাডমিন ড্যাশবোর্ড</div>${skelCards()}</div>`;
   const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
   const weekStart = new Date(Date.now() - 6 * 864e5); weekStart.setHours(0, 0, 0, 0);
   const cnt = (t, f) => { let q = sb.from(t).select('id', { count: 'exact', head: true }); if (f) q = f(q); return q; };
@@ -4193,7 +4224,7 @@ async function setMsgPrivacy(v){
 }
 async function renderBlocks(){
   curView = 'blocks'; renderShell();
-  view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('ban', 19)} ব্লক করা মানুষ</div><div class="card" id="blockList" style="padding:6px 15px"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+  view().innerHTML = `<div class="view"><div style="padding:14px 16px 0;font-size:18px;font-weight:800">${ic('ban', 19)} ব্লক করা মানুষ</div><div class="card" id="blockList" style="padding:6px 15px">${skelCards()}</div></div>`;
   const { data } = await sb.from('blocks').select('*').eq('blocker', me.id);
   await cacheProfiles((data || []).map(b => b.blocked));
   const el = document.getElementById('blockList');
@@ -4233,7 +4264,7 @@ async function renderTokens(){
       <div class="earn"><span class="eic">${ic('gift', 20)}</span><div><b>বন্ধু আমন্ত্রণ</b><small>বন্ধু তোমার লিংক/কোডে যোগ দিলে দুজনেই</small></div><span class="plus">+৫০</span></div>
     </div>
     <div class="seclabel">বন্ধু আমন্ত্রণ</div>
-    <div class="card" style="padding:14px 15px" id="invBox"><div class="empty">লোড হচ্ছে...</div></div>
+    <div class="card" style="padding:14px 15px" id="invBox">${skelCards()}</div>
     <div class="seclabel">টোকেন খরচ করো</div>
     <div class="card" style="padding:6px 15px">
       <div class="earn"><span class="eic">${ic('rocket', 20)}</span><div><b>পোস্ট বুস্ট</b><small>নিজের পোস্টের ⋯ মেনু থেকে, ২৪ ঘণ্টা সবার উপরে</small></div><span class="minus">৫০</span></div>
@@ -4241,7 +4272,7 @@ async function renderTokens(){
       <div class="earn"><span class="eic" style="background:linear-gradient(135deg,#F59E0B,#FBBF24);color:#fff">${CROWN.replace('width="10" height="10"', 'width="15" height="15"')}</span><div><b>প্রিমিয়াম ব্যাজ</b><small>নামের পাশে সোনালি ব্যাজ ${me.badge ? '— তোমার আছে ✓' : ''}</small></div>${me.badge ? '' : `<button class="btn sm" onclick="buyBadge()">২০০ দিয়ে কেনো</button>`}</div>
     </div>
     <div class="seclabel">ইতিহাস</div>
-    <div class="card" id="txnList" style="padding:6px 15px"><div class="empty">লোড হচ্ছে...</div></div></div>`;
+    <div class="card" id="txnList" style="padding:6px 15px">${skelCards()}</div></div>`;
   const invBox = $('#invBox');
   if (invBox) {
     if (!me.username) invBox.innerHTML = '<p style="font-size:13.5px;color:var(--mut)">আমন্ত্রণ লিংক পেতে আগে প্রোফাইল এডিটে একটা ইউজারনেম সেট করো — তারপর তোমার লিংক দিয়ে বন্ধু যোগ দিলেই দুজনে +৫০ টোকেন পাবে।</p>';
@@ -4294,8 +4325,8 @@ async function renderDating(){
   view().innerHTML = `<div class="view">
     <div style="padding:14px 16px 0;display:flex;align-items:center"><span style="font-size:18px;font-weight:800">${ic('heartF', 18)} মনের মানুষ</span>
     <button class="btn ghost sm" style="margin-left:auto" onclick="datingSettings()">আমার প্রোফাইল</button></div>
-    <div id="deckBox"><div class="empty">লোড হচ্ছে...</div></div>
-    <div class="seclabel">তোমার ম্যাচ</div><div class="card" id="matchList" style="padding:6px 15px"><div class="empty">লোড হচ্ছে...</div></div>
+    <div id="deckBox">${skelCards()}</div>
+    <div class="seclabel">তোমার ম্যাচ</div><div class="card" id="matchList" style="padding:6px 15px">${skelCards()}</div>
     <div class="safe" style="margin-top:12px">🛡 ম্যাচ ছাড়া কেউ তোমাকে মেসেজ পাঠাতে পারবে না। বিরক্তিকর কাউকে ব্লক করো — সে আর তোমাকে দেখতে পাবে না।</div></div>`;
   const [{ data: all }, { data: myLikes }] = await Promise.all([
     sb.from('dating_profiles').select('*').eq('active', true).neq('user_id', me.id).limit(60),
