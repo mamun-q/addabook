@@ -79,6 +79,7 @@ declare
   v_limit int := (tg_argv[0])::int;
   v_count int;
 begin
+  new.created_at := now();  -- pin: client-supplied backdating must not dodge the window
   if v_uid is null then return new; end if;
   if exists (select 1 from public.profiles p where p.id = v_uid and p.is_admin) then
     return new;
@@ -116,3 +117,8 @@ select policyname, roles from pg_policies
 where schemaname = 'public' and tablename = 'app_settings';
 select tgname from pg_trigger
 where tgname like 'trg_rate_%' and not tgisinternal;
+
+-- Indexes for the rate-limit count queries
+create index if not exists idx_posts_user_created on public.posts (user_id, created_at);
+create index if not exists idx_comments_user_created on public.comments (user_id, created_at);
+create index if not exists idx_messages_sender_created on public.messages (sender_id, created_at);
