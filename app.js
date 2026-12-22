@@ -322,15 +322,15 @@ const I18N = {
   'কুইক রিঅ্যাকশন': 'Quick reaction', 'কুইক রিঅ্যাকশন বদলানো হয়েছে': 'Quick reaction changed',
   'এই চ্যাটের মিডিয়া': 'Chat media', 'কোনো মিডিয়া নেই': 'No media yet',
   'বন্ধ করো': 'Close', 'বন্ধুদের সাথে প্রতিদিনের আড্ডা, এক জায়গায়': 'Everyday adda with friends, in one place',
-  'তোমার নাম': 'Your name', 'ইমেইল': 'Email', 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)': 'Password (at least 6 characters)',
+  'তোমার নাম': 'Your name', 'ইমেইল': 'Email', 'পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)': 'Password (at least 8 characters)',
   'লগ ইন': 'Log in', 'অ্যাকাউন্ট নেই?': "Don't have an account?", 'নতুন অ্যাকাউন্ট খোলো': 'Create a new account',
   'অ্যাকাউন্ট খোলো': 'Create account', 'আগে থেকেই অ্যাকাউন্ট আছে?': 'Already have an account?', 'লগ ইন করো': 'Log in',
   'Google দিয়ে চালিয়ে যাও': 'Continue with Google', 'অথবা': 'or',
   'ইমেইল যাচাই': 'Verify your email', 'তোমার ইমেইলে যাচাই কোড পাঠানো হয়েছে। কোডটি বসালেই অ্যাকাউন্ট চালু হবে। মেইলে থাকা লিংকে ক্লিক করেও যাচাই করা যাবে।': 'A verification code was sent to your email. Enter it to activate your account. You can also verify by clicking the link in the email.', 'যাচাই কোড': 'Verification code', 'যাচাই করো': 'Verify', 'কোড পাওনি?': "Didn't get the code?", 'আবার কোড পাঠাও': 'Resend code', 'লগ ইন পর্দায় ফিরে যাও': 'Back to the log in screen', 'কোডটি বসাও': 'Enter the code', 'কোড মেলেনি — ঠিক করে আবার বসাও': "Code didn't match — check and try again", 'নতুন কোড পাঠানো হয়েছে — ইমেইল দেখো': 'A new code was sent — check your email', 'আবার পাঠানো যায়নি — একটু পরে চেষ্টা করো': "Couldn't resend — try again in a bit",
-  'নোটিফিকেশন বাছাই': 'Notification preferences', 'ইমেইল বদলাও': 'Change email', 'পেজ মুছো': 'Delete page', 'পেজ মুছে ফেলবে?': 'Delete this page?', 'হোম স্ক্রিনে অ্যাপ বসাও': 'Install the app on your home screen', 'পেজ সুবিধাটি আপাতত বন্ধ আছে': 'Pages are turned off for now', 'এই সুবিধাটি আপাতত বন্ধ আছে': 'This feature is turned off for now', 'সুবিধা চালু/বন্ধ': 'Feature switches', 'ঘোষণা ব্যানার': 'Announcement banner', 'সবাইকে নোটিফিকেশন': 'Broadcast notification', 'সাম্প্রতিক পোস্ট': 'Recent posts', 'সাপোর্ট অনুরোধ': 'Support requests', 'আজকের নতুন সদস্য': 'New members today', 'আজকের পোস্ট': 'Posts today', 'খোলা রিপোর্ট': 'Open reports', 'ইমেইল যাচাই হয়েছে ✓ স্বাগতম!': 'Email verified ✓ Welcome!', 'স্ক্রিনশট বা ছবি (চাইলে):': 'Screenshot or photo (optional):', 'সংযুক্ত ছবি': 'Attached photo', 'নতুন ইমেইলে যাচাই লিংক পাঠানো হয়েছে ✓': 'A verification link was sent to the new email ✓', 'যাচাই লিংক পাঠাও': 'Send verification link', 'বর্তমান ইমেইল:': 'Current email:', 'কোন ধরনের নোটিফিকেশন পেতে চাও ঠিক করো। সাপোর্টের উত্তর আর লগইন সতর্কতা নিরাপত্তার জন্য সবসময় আসবে।': 'Choose which notifications you want. Support replies and login alerts always arrive for your safety.', 'পাসওয়ার্ড ভুলে গেছ?': 'Forgot your password?', 'পাসওয়ার্ড রিসেট': 'Reset password', 'তোমার অ্যাকাউন্টের ইমেইলটা দাও — ওতে একটা যাচাই কোড পাঠাব।': 'Enter your account email — we will send a verification code to it.', 'কোড পাঠাও': 'Send code', 'ইমেইলটা দাও': 'Enter your email', 'নতুন পাসওয়ার্ড দাও': 'Set a new password', 'তোমার ইমেইলে যাচাই কোড পাঠানো হয়েছে (Spam ফোল্ডারও দেখো)। কোড আর নতুন পাসওয়ার্ড বসাও। মেইলের লিংকে ক্লিক করেও করা যাবে।': 'A verification code was sent to your email (check the Spam folder too). Enter the code and a new password. You can also use the link in the email.', 'নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)': 'New password (at least 6 characters)', 'পাসওয়ার্ড বদলাও': 'Change password', 'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দাও': 'Give a new password of at least 6 characters', 'পাসওয়ার্ড বদলানো হয়েছে ✓': 'Password changed ✓', 'তোমার নতুন পাসওয়ার্ড বসাও।': 'Enter your new password.', 'হেল্প সেন্টার': 'Help centre', 'লগইন করা ডিভাইস': 'Logged-in devices', 'অ্যাকাউন্ট মুছে ফেলো': 'Delete account', 'আমার কার্যকলাপ': 'My activity', 'আমার সাম্প্রতিক মন্তব্য': 'My recent comments', 'আমার দেওয়া লাইক': 'My likes', 'এখনো কোনো মন্তব্য করোনি': 'You have not commented yet', 'এখনো কোনো লাইক দাওনি': 'You have not liked anything yet', 'এই ডিভাইস': 'This device', 'শেষ লগইন:': 'Last login:', 'কোনো ডিভাইসের রেকর্ড নেই': 'No device records', 'অ্যাকাউন্ট মুছে ফেলবে?': 'Delete your account?', 'হ্যাঁ, নিশ্চিত — মুছে ফেলো': 'Yes, I am sure — delete it', 'থাক, ফিরে যাই': 'No, go back', 'তোমার অ্যাকাউন্ট মোছা হয়েছে': 'Your account has been deleted', 'সাপোর্ট ইনবক্স': 'Support inbox', 'সাহায্য দরকার?': 'Need help?', 'সমস্যা বা প্রশ্ন লিখে পাঠাও — অ্যাডমিন দেখে এখানেই উত্তর দেবে। ইমেইল: addabook.support@gmail.com': 'Write your problem or question — the admin will reply right here. Email: addabook.support@gmail.com', 'তোমার সমস্যা বা প্রশ্ন লেখো...': 'Write your problem or question...', 'পাঠাও': 'Send', 'আমার রিপোর্ট ও অনুরোধ': 'My reports and requests', 'পর্যালোচনায় আছে': 'Under review', 'ব্যবস্থা নেওয়া হয়েছে': 'Action taken', 'বন্ধ করা হয়েছে': 'Closed', 'একটি পোস্টে রিপোর্ট': 'Report on a post', 'একজন ব্যবহারকারীর বিরুদ্ধে রিপোর্ট': 'Report against a user', 'সাহায্যের অনুরোধ': 'Help request', 'অ্যাডমিন:': 'Admin:', 'এখনো কোনো রিপোর্ট করোনি': 'You have not made any reports yet', 'আগে সমস্যাটা লেখো': 'Write the problem first', 'উত্তর দাও': 'Reply', 'ব্যবস্থা হয়েছে': 'Mark actioned', 'রিপোর্টে উত্তর দাও': 'Reply to the report', 'ব্যবহারকারীর জন্য উত্তর লেখো...': 'Write a reply for the user...', 'উত্তর পাঠাও': 'Send reply', 'আগে উত্তর লেখো': 'Write the reply first', 'আমার উত্তর:': 'My reply:',
+  'নোটিফিকেশন বাছাই': 'Notification preferences', 'ইমেইল বদলাও': 'Change email', 'পেজ মুছো': 'Delete page', 'পেজ মুছে ফেলবে?': 'Delete this page?', 'হোম স্ক্রিনে অ্যাপ বসাও': 'Install the app on your home screen', 'পেজ সুবিধাটি আপাতত বন্ধ আছে': 'Pages are turned off for now', 'এই সুবিধাটি আপাতত বন্ধ আছে': 'This feature is turned off for now', 'সুবিধা চালু/বন্ধ': 'Feature switches', 'ঘোষণা ব্যানার': 'Announcement banner', 'সবাইকে নোটিফিকেশন': 'Broadcast notification', 'সাম্প্রতিক পোস্ট': 'Recent posts', 'সাপোর্ট অনুরোধ': 'Support requests', 'আজকের নতুন সদস্য': 'New members today', 'আজকের পোস্ট': 'Posts today', 'খোলা রিপোর্ট': 'Open reports', 'ইমেইল যাচাই হয়েছে ✓ স্বাগতম!': 'Email verified ✓ Welcome!', 'স্ক্রিনশট বা ছবি (চাইলে):': 'Screenshot or photo (optional):', 'সংযুক্ত ছবি': 'Attached photo', 'নতুন ইমেইলে যাচাই লিংক পাঠানো হয়েছে ✓': 'A verification link was sent to the new email ✓', 'যাচাই লিংক পাঠাও': 'Send verification link', 'বর্তমান ইমেইল:': 'Current email:', 'কোন ধরনের নোটিফিকেশন পেতে চাও ঠিক করো। সাপোর্টের উত্তর আর লগইন সতর্কতা নিরাপত্তার জন্য সবসময় আসবে।': 'Choose which notifications you want. Support replies and login alerts always arrive for your safety.', 'পাসওয়ার্ড ভুলে গেছ?': 'Forgot your password?', 'পাসওয়ার্ড রিসেট': 'Reset password', 'তোমার অ্যাকাউন্টের ইমেইলটা দাও — ওতে একটা যাচাই কোড পাঠাব।': 'Enter your account email — we will send a verification code to it.', 'কোড পাঠাও': 'Send code', 'ইমেইলটা দাও': 'Enter your email', 'নতুন পাসওয়ার্ড দাও': 'Set a new password', 'তোমার ইমেইলে যাচাই কোড পাঠানো হয়েছে (Spam ফোল্ডারও দেখো)। কোড আর নতুন পাসওয়ার্ড বসাও। মেইলের লিংকে ক্লিক করেও করা যাবে।': 'A verification code was sent to your email (check the Spam folder too). Enter the code and a new password. You can also use the link in the email.', 'নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)': 'New password (at least 8 characters)', 'পাসওয়ার্ড বদলাও': 'Change password', 'নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দাও': 'Give a new password of at least 8 characters', 'পাসওয়ার্ড বদলানো হয়েছে ✓': 'Password changed ✓', 'তোমার নতুন পাসওয়ার্ড বসাও।': 'Enter your new password.', 'হেল্প সেন্টার': 'Help centre', 'লগইন করা ডিভাইস': 'Logged-in devices', 'অ্যাকাউন্ট মুছে ফেলো': 'Delete account', 'আমার কার্যকলাপ': 'My activity', 'আমার সাম্প্রতিক মন্তব্য': 'My recent comments', 'আমার দেওয়া লাইক': 'My likes', 'এখনো কোনো মন্তব্য করোনি': 'You have not commented yet', 'এখনো কোনো লাইক দাওনি': 'You have not liked anything yet', 'এই ডিভাইস': 'This device', 'শেষ লগইন:': 'Last login:', 'কোনো ডিভাইসের রেকর্ড নেই': 'No device records', 'অ্যাকাউন্ট মুছে ফেলবে?': 'Delete your account?', 'হ্যাঁ, নিশ্চিত — মুছে ফেলো': 'Yes, I am sure — delete it', 'থাক, ফিরে যাই': 'No, go back', 'তোমার অ্যাকাউন্ট মোছা হয়েছে': 'Your account has been deleted', 'সাপোর্ট ইনবক্স': 'Support inbox', 'সাহায্য দরকার?': 'Need help?', 'সমস্যা বা প্রশ্ন লিখে পাঠাও — অ্যাডমিন দেখে এখানেই উত্তর দেবে। ইমেইল: addabook.support@gmail.com': 'Write your problem or question — the admin will reply right here. Email: addabook.support@gmail.com', 'তোমার সমস্যা বা প্রশ্ন লেখো...': 'Write your problem or question...', 'পাঠাও': 'Send', 'আমার রিপোর্ট ও অনুরোধ': 'My reports and requests', 'পর্যালোচনায় আছে': 'Under review', 'ব্যবস্থা নেওয়া হয়েছে': 'Action taken', 'বন্ধ করা হয়েছে': 'Closed', 'একটি পোস্টে রিপোর্ট': 'Report on a post', 'একজন ব্যবহারকারীর বিরুদ্ধে রিপোর্ট': 'Report against a user', 'সাহায্যের অনুরোধ': 'Help request', 'অ্যাডমিন:': 'Admin:', 'এখনো কোনো রিপোর্ট করোনি': 'You have not made any reports yet', 'আগে সমস্যাটা লেখো': 'Write the problem first', 'উত্তর দাও': 'Reply', 'ব্যবস্থা হয়েছে': 'Mark actioned', 'রিপোর্টে উত্তর দাও': 'Reply to the report', 'ব্যবহারকারীর জন্য উত্তর লেখো...': 'Write a reply for the user...', 'উত্তর পাঠাও': 'Send reply', 'আগে উত্তর লেখো': 'Write the reply first', 'আমার উত্তর:': 'My reply:',
   'অ্যাকাউন্ট তৈরি! ইমেইলে পাঠানো লিংকে চাপ দিয়ে নিশ্চিত করে তারপর লগ ইন করো।': 'Account created! Tap the link sent to your email to confirm, then log in.',
   'লগ ইন হয়নি — ইমেইল/পাসওয়ার্ড মিলিয়ে আবার চেষ্টা করো': 'Login failed — check your email/password and try again',
-  'নাম, ইমেইল আর কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দাও': 'Enter your name, email and a password of at least 6 characters',
+  'নাম, ইমেইল আর কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দাও': 'Enter your name, email and a password of at least 8 characters',
   'প্রোফাইল তৈরি হয়নি': "Profile couldn't be created",
   /* common */
   'লোড হচ্ছে...': 'Loading...', 'সেভ': 'Save', 'বানাও': 'Create', 'পাঠাও': 'Send', 'খোলো': 'Open',
@@ -464,8 +464,8 @@ const I18N = {
   'সুবিধা ও নিরাপত্তা': 'Comfort & safety', '🌙 ডার্ক / লাইট থিম': '🌙 Dark / light theme', 'থিম বদলানো হয়েছে': 'Theme changed',
   '🔠 সহজ মোড (বড় লেখা)': '🔠 Easy mode (big text)', '📶 ডেটা সেভার মোড (ছবি চাপ দিলে লোড)': '📶 Data saver mode (tap to load photos)',
   '🧒 কিড মোড (ডেটিং লুকানো)': '🧒 Kid mode (dating hidden)', '🚪 লগ আউট': '🚪 Log out',
-  'নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)': 'New password (at least 6 characters)', 'আবার লেখো': 'Type it again', 'বদলে ফেলো': 'Change it',
-  'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে': 'Password must be at least 6 characters', 'দুটো পাসওয়ার্ড মিলছে না': "The two passwords don't match",
+  'নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)': 'New password (at least 8 characters)', 'আবার লেখো': 'Type it again', 'বদলে ফেলো': 'Change it',
+  'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে': 'Password must be at least 8 characters', 'দুটো পাসওয়ার্ড মিলছে না': "The two passwords don't match",
   'বদলানো যায়নি — আবার লগইন করে চেষ্টা করো': "Couldn't change it — log in again and try", 'পাসওয়ার্ড বদলানো হয়েছে 🔑': 'Password changed 🔑',
   '🎯 নতুন পোস্ট কে দেখবে?': '🎯 Who can see new posts?',
   'পোস্ট করার সময় এই অপশনটা আগেই বেছে থাকবে — চাইলে পোস্টের সময় বদলাতেও পারবে।': 'This option will be pre-selected when you post — you can still change it while posting.',
@@ -853,7 +853,7 @@ function renderAuth(mode = 'login'){
       <input class="field" id="authUser" placeholder="ইউজারনেম (ঐচ্ছিক) — যেমন limon.99" autocapitalize="none" oninput="checkUsername()">
       <div id="userHint" style="font-size:12.5px;margin:-4px 0 8px;min-height:15px"></div>` : ''}
       <input class="field" id="authEmail" type="email" placeholder="ইমেইল">
-      <input class="field" id="authPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+      <input class="field" id="authPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)">
       ${mode === 'signup' ? `<input class="field" id="authPass2" type="password" placeholder="পাসওয়ার্ড আবার লেখো">
       <label style="display:block;font-size:12.5px;color:var(--mut);margin:2px 0 4px">জন্মতারিখ</label>
       <input class="field" id="authDob" type="date">
@@ -892,7 +892,7 @@ async function doSignup(){
   const name = $('#authName').value.trim(), email = $('#authEmail').value.trim(), pass = $('#authPass').value;
   const err = $('#authErr');
   if (!SYSTEM.signup_open) { err.textContent = 'নতুন অ্যাকাউন্ট খোলা আপাতত বন্ধ আছে'; return; }
-  if (!name || !email || pass.length < 6) { err.textContent = 'নাম, ইমেইল আর কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দাও'; return; }
+  if (!name || !email || pass.length < 8) { err.textContent = 'নাম, ইমেইল আর কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দাও'; return; }
   if ($('#authPass2').value !== pass) { err.textContent = 'দুই ঘরের পাসওয়ার্ড মিলছে না — আবার দেখো'; return; }
   if (!$('#authTerms').checked) { err.textContent = 'আগে শর্তাবলীতে সম্মতির টিক দাও'; return; }
   const uname = $('#authUser').value.trim().toLowerCase();
@@ -1026,7 +1026,7 @@ function renderRecovery(){
       <p style="font-size:14px;margin-bottom:6px">তোমার ইমেইলে যাচাই কোড পাঠানো হয়েছে (Spam ফোল্ডারও দেখো)। কোড আর নতুন পাসওয়ার্ড বসাও। মেইলের লিংকে ক্লিক করেও করা যাবে।</p>
       <p style="font-size:13px;color:var(--mut);margin-bottom:12px">${esc(pendingResetEmail)}</p>
       <input class="field" id="rcCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="যাচাই কোড" style="text-align:center;font-size:22px;letter-spacing:6px">
-      <input class="field" id="rcPass" type="password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+      <input class="field" id="rcPass" type="password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)">
       ${TURNSTILE_BOX}
       <div id="rcErr" style="color:var(--danger);font-size:13px;margin-bottom:10px"></div>
       <button class="btn block" onclick="doRecovery()">পাসওয়ার্ড বদলাও</button>
@@ -1044,7 +1044,7 @@ async function doRecovery(){
   const code = $('#rcCode').value.trim(), pass = $('#rcPass').value;
   const err = $('#rcErr');
   if (code.length < 6) { err.textContent = 'কোডটি বসাও'; return; }
-  if (pass.length < 6) { err.textContent = 'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দাও'; return; }
+  if (pass.length < 8) { err.textContent = 'নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দাও'; return; }
   const { error } = await sb.auth.verifyOtp({ email: pendingResetEmail, token: code, type: 'recovery' });
   if (error) { err.textContent = 'কোড মেলেনি — ঠিক করে আবার বসাও'; return; }
   const { error: e2 } = await sb.auth.updateUser({ password: pass });
@@ -1057,14 +1057,14 @@ let recoveryMode = false;
 function renderSetPassword(){
   authShell('নতুন পাসওয়ার্ড দাও', `
       <p style="font-size:14px;margin-bottom:12px">তোমার নতুন পাসওয়ার্ড বসাও।</p>
-      <input class="field" id="spPass" type="password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+      <input class="field" id="spPass" type="password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)">
       <div id="spErr" style="color:var(--danger);font-size:13px;margin-bottom:10px"></div>
       <button class="btn block" onclick="doSetPassword()">পাসওয়ার্ড বদলাও</button>`);
 }
 async function doSetPassword(){
   const pass = $('#spPass').value;
   const err = $('#spErr');
-  if (pass.length < 6) { err.textContent = 'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দাও'; return; }
+  if (pass.length < 8) { err.textContent = 'নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দাও'; return; }
   const { error } = await sb.auth.updateUser({ password: pass });
   if (error) { err.textContent = 'পাসওয়ার্ড বদলানো যায়নি — আবার চেষ্টা করো'; return; }
   recoveryMode = false;
@@ -1752,8 +1752,12 @@ document.addEventListener('DOMContentLoaded', () => { history.pushState(null, ''
 /* ---------- UPLOAD ---------- */
 async function uploadImage(file){
   if (!file) return '';
-  const path = me.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
-  const { error } = await sb.storage.from('media').upload(path, file, { contentType: file.type || 'image/jpeg' });
+  const okType = /^(image\/(jpeg|png|webp|gif|bmp|avif|heic|heif)|video\/(mp4|webm|quicktime|3gpp)|audio\/(mpeg|mp4|ogg|wav|webm|aac|3gpp|x-m4a))$/i.test(file.type || '');
+  if (!okType) { toast('এই ধরনের ফাইল দেওয়া যাবে না — ছবি/ভিডিও/ভয়েস দাও'); return ''; }
+  if (file.size > 50 * 1024 * 1024) { toast('ফাইল ৫০MB-এর বেশি হতে পারবে না'); return ''; }
+  const ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'audio/mpeg': 'mp3', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a' })[(file.type || '').toLowerCase()] || 'bin';
+  const path = me.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+  const { error } = await sb.storage.from('media').upload(path, file, { contentType: file.type });
   if (error) { toast('ছবি আপলোড হয়নি'); return ''; }
   return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
 }
@@ -2285,7 +2289,7 @@ let searchTimer = null;
 function doSearch(q){
   clearTimeout(searchTimer);
   searchTimer = setTimeout(async () => {
-    q = q.trim(); const box = $('#searchRes'); if (!box) return;
+    q = q.trim().replace(/[,()*%_\\"']/g, ''); const box = $('#searchRes'); if (!box) return;
     if (q.length < 2) { box.innerHTML = '<div class="empty">কমপক্ষে ২ অক্ষর লেখো</div>'; return; }
     const [people, posts, groups] = await Promise.all([
       sb.from('profiles').select(PROFILE_COLS).or(`name.ilike.%${q}%,city.ilike.%${q}%`).limit(10),
@@ -3100,15 +3104,17 @@ function msgHtml(m){
   if (poll) return `<div class="msg ${mine ? 'me' : ''}" id="m-${m.id}" onclick="msgTap(event,'${m.id}')">${q}${pollCardHtml(m, poll)}${rx}${tail}</div>`;
   if (chatMeta && chatMeta.isReq && !mine && m.body && (m.body.startsWith('🎧AUDIO:') || m.body.startsWith('📎FILE:'))) return `<div class="msg" id="m-${m.id}">${q}<span style="display:flex;gap:8px;align-items:center">${ic('lock', 17)}<span>${tx('মিডিয়া লুকানো আছে — দেখতে রিকুয়েস্ট গ্রহণ করো', 'Media hidden — accept the request to view')}</span></span>${tail}</div>`;
   if (m.body && m.body.startsWith('👤CONTACT:')) {
-    const parts = m.body.slice(10).split('|'); const cuid = parts[0];
-    const cname = decodeURIComponent(parts[1] || 'বন্ধু'); const cav = decodeURIComponent(parts[2] || '');
+    const parts = m.body.slice(10).split('|');
+    const cuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(parts[0] || '') ? parts[0] : '';
+    const dec = v => { try { return decodeURIComponent(v || ''); } catch (e) { return ''; } };
+    const cname = dec(parts[1]) || 'বন্ধু'; const cav = safeUrl(dec(parts[2]));
     const cavHtml = cav ? `<img src="${esc(cav)}" style="width:44px;height:44px;border-radius:50%;object-fit:cover" alt="">` : `<span class="av" style="width:44px;height:44px;font-size:17px">${esc((cname || 'ব')[0])}</span>`;
-    return `<div class="msg ${mine ? 'me' : ''}" id="m-${m.id}" onclick="msgTap(event,'${m.id}')">${q}<span style="display:flex;gap:10px;align-items:center;min-width:190px">${cavHtml}<span style="flex:1;min-width:0"><b style="display:block;font-size:14px">${esc(cname)}</b><small style="opacity:.75">${tx('কন্টাক্ট কার্ড', 'Contact card')}</small></span></span><span style="display:flex;gap:8px;margin-top:9px"><button class="btn sm ghost" style="flex:1" onclick="event.stopPropagation();renderProfile('${cuid}')">প্রোফাইল</button><button class="btn sm" style="flex:1" onclick="event.stopPropagation();startChat('${cuid}')">মেসেজ</button></span>${rx}${tail}</div>`;
+    return `<div class="msg ${mine ? 'me' : ''}" id="m-${m.id}" onclick="msgTap(event,'${m.id}')">${q}<span style="display:flex;gap:10px;align-items:center;min-width:190px">${cavHtml}<span style="flex:1;min-width:0"><b style="display:block;font-size:14px">${esc(cname)}</b><small style="opacity:.75">${tx('কন্টাক্ট কার্ড', 'Contact card')}</small></span></span>${cuid ? `<span style="display:flex;gap:8px;margin-top:9px"><button class="btn sm ghost" style="flex:1" onclick="event.stopPropagation();renderProfile('${cuid}')">প্রোফাইল</button><button class="btn sm" style="flex:1" onclick="event.stopPropagation();startChat('${cuid}')">মেসেজ</button></span>` : ''}${rx}${tail}</div>`;
   }
   if (m.body && m.body.startsWith('🎧AUDIO:')) return `<div class="msg ${mine ? 'me' : ''}" id="m-${m.id}" onclick="msgTap(event,'${m.id}')">${q}<audio controls src="${esc(m.body.slice(8))}" style="max-width:210px;height:36px"></audio>${rx}${tail}</div>`;
   if (m.body && m.body.startsWith('📎FILE:')) {
     const rest = m.body.slice(7); const bar = rest.indexOf('|');
-    const url = bar >= 0 ? rest.slice(0, bar) : rest; const name = bar >= 0 ? rest.slice(bar + 1) : tx('ফাইল', 'File');
+    const url = safeUrl(bar >= 0 ? rest.slice(0, bar) : rest) || '#'; const name = bar >= 0 ? rest.slice(bar + 1) : tx('ফাইল', 'File');
     return `<div class="msg ${mine ? 'me' : ''}" id="m-${m.id}" onclick="msgTap(event,'${m.id}')">${q}<a href="${esc(url)}" target="_blank" rel="noopener" style="display:flex;gap:9px;align-items:center;color:inherit;text-decoration:none">${ic('file', 24)}<span style="min-width:0"><b style="display:block;font-size:13px;word-break:break-all">${esc(name)}</b><span style="font-size:11px;opacity:.75">${tx('ডাউনলোড করতে চাপ দাও', 'Tap to download')}</span></span></a>${rx}${tail}</div>`;
   }
   const sticker = m.body && [...m.body].length <= 3 && /\p{Extended_Pictographic}/u.test(m.body);
@@ -3449,7 +3455,7 @@ async function chatMediaSheet(){
   const imgs = media.filter(x => x.md.type === 'image');
   const voices = media.filter(x => x.md.type === 'audio');
   el.innerHTML =
-    (imgs.length ? `<div class="mediagrid">${imgs.map(x => `<a href="${esc(x.md.url)}" target="_blank" rel="noopener"><img src="${esc(x.md.url)}" loading="lazy" alt=""></a>`).join('')}</div>` : '') +
+    (imgs.length ? `<div class="mediagrid">${imgs.map(x => `<a href="${esc(safeUrl(x.md.url) || '#')}" target="_blank" rel="noopener"><img src="${esc(x.md.url)}" loading="lazy" alt=""></a>`).join('')}</div>` : '') +
     (voices.length ? `<div class="seclabel" style="margin:10px 0 4px">ভয়েস মেসেজ</div>` + voices.map(x => `<div style="display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid var(--line2)"><span style="flex:1;min-width:0;font-size:12.5px;color:var(--mut)">${esc(prof(x.m.sender_id).name)} · ${timeAgo(x.m.created_at)}</span><audio controls src="${esc(x.md.url)}" style="max-width:190px;height:34px"></audio></div>`).join('') : '');
 }
 function setNicknameSheet(){
@@ -3535,7 +3541,9 @@ async function sendSticker(convId, s){
 }
 async function uploadFile(file){
   if (!file) return '';
-  const ext = ((file.name || '').split('.').pop() || 'bin').replace(/[^a-zA-Z0-9]/g, '').slice(0, 8) || 'bin';
+  if (file.size > 10 * 1024 * 1024) { toast('ফাইল ১০MB-এর বেশি হতে পারবে না'); return ''; }
+  const ext = ((file.name || '').split('.').pop() || 'bin').replace(/[^a-zA-Z0-9]/g, '').toLowerCase().slice(0, 8) || 'bin';
+  if (['html','htm','svg','js','mjs','php','phtml','jsp','asp','aspx','exe','bat','cmd','sh','ps1','jar','swf'].includes(ext) || /^(text\/html|image\/svg|application\/(x-httpd-php|javascript))/.test(file.type || '')) { toast('এই ধরনের ফাইল পাঠানো যাবে না'); return ''; }
   const path = me.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
   const { error } = await sb.storage.from('media').upload(path, file, { contentType: file.type || 'application/octet-stream' });
   if (error) { toast('ফাইল আপলোড হয়নি'); return ''; }
@@ -3641,7 +3649,7 @@ async function renderSupportInbox(){
       <div style="font-size:13.5px"><b>${tgt(x)}</b> <span style="color:var(--mut)">· ${timeAgo(x.created_at)}</span></div>
       ${x.reason ? `<div style="font-size:13px;color:var(--mut);margin-top:2px">${esc(x.reason)}</div>` : ''}
       <div style="margin-top:5px"><span class="pill" style="color:${stCol[x.status] || stCol.open}">${stTxt[x.status] || stTxt.open}</span></div>
-      ${x.image_url ? `<a href="${esc(x.image_url)}" target="_blank" rel="noopener"><img src="${esc(x.image_url)}" alt="সংযুক্ত ছবি" style="max-width:160px;border-radius:9px;margin-top:6px"></a>` : ''}
+      ${x.image_url ? `<a href="${esc(safeUrl(x.image_url) || '#')}" target="_blank" rel="noopener"><img src="${esc(x.image_url)}" alt="সংযুক্ত ছবি" style="max-width:160px;border-radius:9px;margin-top:6px"></a>` : ''}
       ${x.admin_reply ? `<div style="font-size:13px;margin-top:6px;background:var(--line2);border-radius:9px;padding:8px 10px"><b>অ্যাডমিন:</b> ${esc(x.admin_reply)}</div>` : ''}
     </div>`).join('') : '<div class="empty">এখনো কোনো রিপোর্ট করোনি</div>'}</div>
   </div>`;
@@ -3780,7 +3788,7 @@ function adminReportRow(x){
     <div style="font-size:13.5px"><b>${esc(rp.name)}</b> <span style="color:var(--mut)">· ${timeAgo(x.created_at)}</span></div>
     <div style="font-size:13px;color:var(--mut);margin:2px 0 5px">${x.target_type === 'post' ? 'একটি পোস্টে রিপোর্ট' : x.target_type === 'user' ? 'একজন ব্যবহারকারীর বিরুদ্ধে রিপোর্ট' : 'সাহায্যের অনুরোধ'}${x.reason ? ' — ' + esc(x.reason) : ''}</div>
     <div style="margin-bottom:7px"><span class="pill" style="color:${{ open: 'var(--acc)', actioned: 'var(--ok)', dismissed: 'var(--mut)' }[x.status] || 'var(--acc)'}">${{ open: 'পর্যালোচনায় আছে', actioned: 'ব্যবস্থা নেওয়া হয়েছে', dismissed: 'বন্ধ করা হয়েছে' }[x.status] || 'পর্যালোচনায় আছে'}</span></div>
-    ${x.image_url ? `<a href="${esc(x.image_url)}" target="_blank" rel="noopener"><img src="${esc(x.image_url)}" alt="সংযুক্ত ছবি" style="max-width:160px;border-radius:9px;margin:0 0 7px"></a>` : ''}
+    ${x.image_url ? `<a href="${esc(safeUrl(x.image_url) || '#')}" target="_blank" rel="noopener"><img src="${esc(x.image_url)}" alt="সংযুক্ত ছবি" style="max-width:160px;border-radius:9px;margin:0 0 7px"></a>` : ''}
     ${x.admin_reply ? `<div style="font-size:13px;margin:0 0 7px;background:var(--line2);border-radius:9px;padding:8px 10px"><b>আমার উত্তর:</b> ${esc(x.admin_reply)}</div>` : ''}
     <div style="display:flex;gap:7px;flex-wrap:wrap">
       ${x.target_type === 'post' ? `<button class="btn ghost sm" onclick="viewPost('${x.target_id}')">পোস্টটি দেখো</button><button class="btn sm" style="background:var(--danger)" onclick="adminDeletePost('${x.id}','${x.target_id}')">পোস্ট মুছো</button>` : x.target_type === 'user' ? `<button class="btn ghost sm" onclick="goProfile('${x.target_id}')">প্রোফাইল দেখো</button>` : ''}
@@ -4145,13 +4153,13 @@ async function toggleMsgNotifs(){
 }
 function changePasswordSheet(){
   sheet(`<h3>${ic('key', 18)} পাসওয়ার্ড বদলাও</h3>
-    <input class="field" type="password" id="npPass" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+    <input class="field" type="password" id="npPass" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)">
     <input class="field" type="password" id="npPass2" placeholder="আবার লেখো">
     <button class="btn block" onclick="doChangePassword()">বদলে ফেলো</button>`);
 }
 async function doChangePassword(){
   const a = document.getElementById('npPass').value, b = document.getElementById('npPass2').value;
-  if (a.length < 6) { toast('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে'); return; }
+  if (a.length < 8) { toast('পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে'); return; }
   if (a !== b) { toast('দুটো পাসওয়ার্ড মিলছে না'); return; }
   const { error } = await sb.auth.updateUser({ password: a });
   if (error) { toast('বদলানো যায়নি — আবার লগইন করে চেষ্টা করো'); return; }
