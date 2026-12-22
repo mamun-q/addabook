@@ -1,0 +1,8 @@
+# আড্ডাBook (AddaBook)
+
+> আড্ডাBook is a free Bangla social platform for posts, friends, chat, groups and daily adda. Created by Md Mamun Hossen Limon.
+
+## Main pages
+- [AddaBook home](https://mamun-q.github.io/addabook/): Feed, friends, chat and groups.
+- [Creator profile](https://mamunhossen.is-a.dev/): Md Mamun Hossen Limon.
+- [Sitemap](https://mamun-q.github.io/addabook/sitemap.xml)
