@@ -853,7 +853,13 @@ function renderShell(){
   const mid = kid ? ['trending', EN ? 'Explore' : 'আবিষ্কার', I.fire] : ['dating', EN ? 'Dating' : 'মনের মানুষ', I.heart];
   const items = EN ? [['feed','Home',I.home],['friends','Friends',I.users],mid,['chat','Chat',I.msg],['profile','Profile',I.user]]
                    : [['feed','হোম',I.home],['friends','বন্ধু',I.users],mid,['chat','চ্যাট',I.msg],['profile','প্রোফাইল',I.user]];
-  $('#navbar').innerHTML = `<div class="nav">${items.map(([k,t,ic]) => `<button class="${curView === k ? 'on' : ''}" onclick="go('${k}')">${ic}${t}</button>`).join('')}</div>`;
+  const navIdx = Math.max(0, items.findIndex(([k]) => k === curView));
+  $('#navbar').innerHTML = `<div class="nav"><span class="nav-ind" aria-hidden="true"></span>${items.map(([k,t,ic]) => `<button class="${curView === k ? 'on' : ''}" aria-current="${curView === k ? 'page' : 'false'}" onclick="go('${k}')">${ic}${t}</button>`).join('')}</div>`;
+  const ind = document.querySelector('.nav-ind');
+  if (ind) { const from = (typeof window.__navIdx === 'number') ? window.__navIdx : navIdx;
+    ind.style.transition = 'none'; ind.style.transform = `translateX(${from * 100}%)`;
+    requestAnimationFrame(() => { ind.style.transition = ''; ind.style.transform = `translateX(${navIdx * 100}%)`; }); }
+  window.__navIdx = navIdx;
 }
 function go(v, arg){
   curView = v; activeChat = null;
