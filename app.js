@@ -30,6 +30,23 @@ async function loadSettings(){
   } catch (e) {}
 }
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+/* Client error tracking (production checklist #13, 2026-12-25): uncaught
+   errors + unhandled rejections beaconed to insert-only client_errors
+   table (fix-client-errors-2026-12-25.sql). Deduped, max 5/session,
+   every failure swallowed. Until SQL is applied insert fails silently. */
+const _errSeen = new Set();
+function reportClientError(raw, source){
+  try {
+    const message = String((raw && raw.message) || raw || 'Unknown error').slice(0, 300);
+    if (!message || _errSeen.has(message) || _errSeen.size >= 5) return;
+    _errSeen.add(message);
+    sb.from('client_errors').insert({ message, source: source || 'error',
+      page: String(location.hash || '').slice(0, 200),
+      ua: String(navigator.userAgent || '').slice(0, 200) }).then(() => {}, () => {});
+  } catch (e) {}
+}
+window.addEventListener('error', e => reportClientError(e.message, 'error'));
+window.addEventListener('unhandledrejection', e => reportClientError(e.reason, 'unhandledrejection'));
 /* Cloudflare Turnstile (explicit render) for auth forms — frontend FIRST:
    widget + captchaToken wired into signup/login/reset/resend while Supabase
    captcha is still OFF. Sitekey is public. Google OAuth untouched. */
@@ -214,11 +231,18 @@ document.addEventListener('click', (e) => {
   markBusy(btn);
 }, true);
 
-function toast(msg){
+function toast(msg, opts){
   setTimeout(releaseAllBusy, 350);
   const old = document.querySelector('.toast'); if (old) old.remove();
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
-  document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+  /* Optional action button (Undo on delete — production checklist #8) */
+  if (opts && opts.actionLabel && typeof opts.onAction === 'function'){
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'toast-action'; b.textContent = opts.actionLabel;
+    b.onclick = () => { t.remove(); opts.onAction(); };
+    t.appendChild(b);
+  }
+  document.body.appendChild(t); setTimeout(() => t.remove(), (opts && opts.duration) || 2600);
 }
 function sheet(html){
   $('#overlay').innerHTML = `<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="sheetbox"><button onclick="closeSheet()" aria-label="বন্ধ করো" style="float:right;border:none;background:var(--line2);color:var(--ink2);width:30px;height:30px;border-radius:50%;font-size:15px;cursor:pointer;line-height:1">${ic('x', 14)}</button>${html}</div></div>`;
@@ -1999,8 +2023,17 @@ async function saveEdit(postId){
   closeSheet(); refreshPost(postId); toast('পোস্ট আপডেট হয়েছে');
 }
 async function deletePost(postId){
-  await sb.from('posts').delete().eq('id', postId);
-  closeSheet(); const el = document.getElementById('post-' + postId); if (el) el.remove(); toast('পোস্ট মুছে গেছে');
+  /* Undo window (production checklist #8): hide now, delete after 6s
+     unless Undo tapped. Closing tab inside window keeps the post. */
+  closeSheet();
+  const el = document.getElementById('post-' + postId);
+  if (el) el.style.display = 'none';
+  const timer = setTimeout(async () => {
+    await sb.from('posts').delete().eq('id', postId);
+    if (el) el.remove();
+  }, 6000);
+  toast('পোস্ট মুছে গেছে', { actionLabel: 'ফিরিয়ে আনো', duration: 6000,
+    onAction: () => { clearTimeout(timer); if (el) el.style.display = ''; } });
 }
 async function boostPost(postId){
   const { error } = await sb.rpc('rpc_spend', { p_item: 'boost', p_target: postId });
